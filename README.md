@@ -78,11 +78,20 @@ An agent should run a check after each small change, so a slow check slows down 
 
 *You choose* which proposals to use. *You end up with* one test that runs by its name, and a table with the times.
 
-### 4. Skills for how to work
+### 4. Skills for how to work, and how to prove it
 
 The agent looks at which skills you already have. If they are missing, it proposes two packages: [Matt Pocock's skills](https://github.com/mattpocock/skills), about how to write the code, and [pstack](https://github.com/cursor/plugins/tree/main/pstack), about how to prove that it works.
 
-*You choose* one, both or none, and if they are for this project or for all of them. *You end up with* an agent that writes a failing test first and checks the real thing.
+If pstack is installed, the guide also has you run two of its commands as a set. You type them yourself, and each one writes a skill that stays in your project:
+
+| Stage | When | You type | Your project gets |
+|---|---|---|---|
+| 1 | once there is code with logic that must be right | `/pstack:create-formal-verification-skill` | A check of one important promise, such as "nobody pays twice". It tries every case within a stated limit, not only the ones in your tests. |
+| 2 | once there is an app that starts | `/pstack:create-verification-skill` | A scripted way to start your app, use it as a user does, and save the evidence. It uses the sealed copy from step 2. |
+
+Bombadil in step 6 is the third part: it looks for the faults that nobody thought of.
+
+*You choose* one package, both or none, and if they are for this project or for all of them. *You end up with* an agent that writes a failing test first, and with skills that later agents use to check their changes.
 
 ### 5. Logs that the agent can read
 

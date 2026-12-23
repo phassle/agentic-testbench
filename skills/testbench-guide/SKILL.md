@@ -51,7 +51,7 @@ Sometimes nothing here is slow, or the container makes a quick test slower than 
 
 **Done when** the user saw a table with the numbers, one test runs by its name, and `.testbench/tb prove` shows that the faster checks still find a fault.
 
-## 4. Skills for how to work
+## 4. Skills for how to work, and how to prove it
 
 First look at what the project and the user already have; do not propose what is there. Then propose these two, each as the whole package:
 
@@ -62,7 +62,20 @@ First look at what the project and the user already have; do not propose what is
 
 Their READMEs have the commands for other agents. Ask if they want them for this project or for all projects. Say what a package adds to step 1: its names and descriptions are read at each start. Rules of the project that say something else than a skill: name them, and ask which one wins.
 
-**Done when** the user chose, and what they chose is installed and seen in the list of skills.
+**pstack is installed, now or before?** Then propose its two verification skills as one set. Each one writes a skill into this project, so that every later agent can check its change in the same way:
+
+| Stage | When | The user types | What the project gets |
+|---|---|---|---|
+| 1 | there is code with logic that must be right: money, permissions, states, retries, things that happen at the same time | `/pstack:create-formal-verification-skill` | one promise of the code, checked for every case within a stated limit, not only for the cases in a test |
+| 2 | there is an app that starts | `/pstack:create-verification-skill` | a `verify-<app>` skill that starts the app, uses it as a user does, and saves the evidence |
+
+- Only the user can start them. Give the two commands, stage 1 first, one at a time, and wait for each result. In another agent than Claude Code, the name can be without `pstack:`.
+- With each command, give the user one line to add. Stage 1: the part of the code that you propose, and why a fault there costs most. Stage 2: "Start the app with `.testbench/tb up` and use the test data of `.testbench/tb seed`", so that it uses the sealed copy.
+- A stage does not fit yet, such as no app that starts? Write it in GUIDE.md with what is missing, and propose it again when that is there.
+- The new skill must be in the folder that this agent reads, and it must have run once. Stage 1 must also show that it finds a planted fault. A fault that it finds in the real code goes in the list for step 8; nobody corrects it now.
+- No pstack, and the user does not want it? Skip both.
+
+**Done when** the user chose, what they chose is installed and seen in the list of skills, and each stage is done, skipped or written down for later.
 
 ## 5. Logs that an agent can read
 

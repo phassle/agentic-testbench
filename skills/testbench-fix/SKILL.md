@@ -10,7 +10,7 @@ One task in, one proved change out. Nothing is "fixed" until you saw it fail bef
 Two packages by other people fit here. When they are installed, use them; this skill works without them. When they are missing, tell the user once, and give the link to the whole package:
 
 - **Test first:** [Matt Pocock's skills](https://github.com/mattpocock/skills). Use `tdd` in step 2, and `diagnosing-bugs` when you do not find the cause. The points for "done" in the task are the agreed seams for `tdd`.
-- **Proof:** [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan. Use `principle-prove-it-works` in step 4, and `create-verification-skill` when the product has no scripted way to be driven.
+- **Proof:** [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan. Use `principle-prove-it-works` in step 4, and `/pstack:create-verification-skill` (the user types it) when the product has no scripted way to be driven. The project has a skill from one of its verification generators, such as `verify-<app>`? Use it in step 4 when the change touches what it covers.
 
 To see the cause: does the project start with [Aspire](https://aspire.dev)? Read the logs and traces of the failed request with its MCP server or `aspire otel logs|traces <service>`. That stack is not sealed: use only test data and fake services there. Without Aspire: `.testbench/tb logs <service>`.
 
