@@ -1,0 +1,46 @@
+{
+  "id": "HUNT-01",
+  "title": "A cup costs 19.99 on the button and 19.98 in the order list",
+  "lens": "correctness",
+  "severity": "high",
+  "status": "confirmed",
+  "part": "Prices",
+  "where": [
+    "api/prices.py:3"
+  ],
+  "summary": "The price is multiplied by 100 and cut off, not rounded. 19.99 * 100 is 1998.9999999999998 in the computer, so the order is saved with 1998 cents.",
+  "steps": [
+    "Open the shop",
+    "Press 'Buy a cup for 19.99'",
+    "Look at the new row in the list"
+  ],
+  "expected": "Cup 19.99 EUR",
+  "actual": "Cup 19.98 EUR",
+  "impact": "The buyer sees another price than the one they agreed to, and the shop loses a cent on some of its prices.",
+  "evidence": "The rule everyOrderInTheListShowsThePriceOfTheButton broke in 4 of 4 rounds, after one click on the button. int(19.99 * 100) gives 1998. All unit tests pass, because they only use prices that work. With the suggested code, a random test with the same rule passes.",
+  "code": [
+    {
+      "where": "api/prices.py:3",
+      "text": "return int(price * 100)"
+    }
+  ],
+  "fix": "Round to the nearest cent in to_cents.",
+  "change": {
+    "file": "api/prices.py",
+    "text": "return round(price * 100)"
+  },
+  "test": {
+    "file": "api/test_prices.py",
+    "text": "def test_a_price_keeps_its_last_cent(self):\n    self.assertEqual(to_cents(19.99), 1999)"
+  },
+  "acceptance": [
+    "to_cents(19.99) gives 1999",
+    "The list shows the price of the button after a click"
+  ],
+  "related": [
+    "COR-A01-1"
+  ],
+  "covers": [
+    "everyOrderInTheListShowsThePriceOfTheButton"
+  ]
+}

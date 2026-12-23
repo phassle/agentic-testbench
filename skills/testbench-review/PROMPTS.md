@@ -26,7 +26,7 @@ Follow a suspect call into other areas. Before you write a finding, look for the
 
 <The sealed stack runs. Use .testbench/tb to try things there, with made-up data. / There is no stack: everything that you did not see happen is "suspected".>
 
-Write one file per finding in <review>/findings/. Use ids that start with the lens and your area, such as SEC-<A01>-1. Your name in "foundBy" is <A01>. At the end, write <review>/read/<A01>.json with only the files that you really read.
+Write one file per finding in <review>/findings/. Use ids that start with the lens and your area, such as SEC-<A01>-1. Your name in "foundBy" is <A01>. Give each finding a "part", one of: <the names of the parts in map.md>. A critical or high finding also has "steps", "expected", "actual" and "code". At the end, write <review>/read/<A01>.json with only the files that you really read.
 
 No findings is a correct result. Do not fill up with small things.
 Send back at most 10 lines: the ids with title and severity, what you did not understand, and what somebody else must look at.
@@ -45,7 +45,7 @@ Others read the code one part at a time. You look for what goes wrong between th
 
 <The sealed stack runs: measure and try there, with made-up data. / There is no stack.>
 
-Write one file per finding in <review>/findings/, with ids such as <SEC>-X-1 and "foundBy": "lens-<security>". Then write <review>/read/lens-<security>.json with your name, the files that you read from start to end, and "lenses": ["<security>"].
+Write one file per finding in <review>/findings/, with ids such as <SEC>-X-1 and "foundBy": "lens-<security>". Give each finding a "part", one of: <the names of the parts in map.md>. A critical or high finding also has "steps", "expected", "actual" and "code". Then write <review>/read/lens-<security>.json with your name, the files that you read from start to end, and "lenses": ["<security>"].
 Send back at most 10 lines: the ids with title and severity, how many items your list had, and which ones you did not reach.
 ```
 

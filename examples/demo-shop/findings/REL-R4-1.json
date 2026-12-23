@@ -17,5 +17,6 @@
     "No request method makes the web process exit"
   ],
   "foundBy": "R4",
-  "checkedBy": "C05"
+  "checkedBy": "C05",
+  "part": "Web proxy"
 }

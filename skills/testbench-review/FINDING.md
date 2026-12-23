@@ -25,6 +25,20 @@
 - `status`: **confirmed** means that somebody saw the fault happen with the real code, on the stack or in a test. That a check is missing in the code is not enough: then it is **suspected**. Say it in `evidence` when you ran a copy of the code. **rejected** needs `"rejectedBecause": "what stops it, with the file and line"`.
 - `checkedBy`: leave it out when you write the finding. The second reviewer puts their own name there, also when they agree.
 
+**What a finding can also have.** The report shows each one that is there. For critical and high findings, write all that you know: the next reader is somebody who must correct it.
+
+| | |
+|---|---|
+| `part` | The part of the product, with the name that the team uses. The report filters on it. Use the same name in all findings. |
+| `steps` | A list: how to see it, one action in each |
+| `expected`, `actual` | What should happen, and what happens |
+| `code` | `[{ "where": "api/orders/list.py:41", "text": "the lines that are wrong" }]`, at most 15 lines |
+| `test` | `{ "file": "...", "text": "a test that fails now" }`. Say in `evidence` if you ran it, or that nobody did |
+| `change` | `{ "file": "...", "text": "the lines after the correction" }`. A suggestion: say in `evidence` if you tried it, or that nobody did |
+| `risk` | What the correction can break |
+| `decision` | What a person must choose first |
+| `related` | A list of ids that belong with this one |
+
 **Severity**
 
 | | Means |

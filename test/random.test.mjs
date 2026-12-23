@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addRound, duration, huntCode, newBook, plantModel, randomProblems, readTrace, roundSeconds, sayAction, sayDuration, script, verdict } from '../kit/random.mjs';
+import { addErrors, addRound, duration, errorKey, huntCode, newBook, plantModel, randomProblems, readTrace, roundSeconds, sayAction, sayDuration, sayError, script, verdict } from '../kit/random.mjs';
 
 const good = { name: 'shop', url: 'http://localhost:8080/', rules: '.testbench/random/shop.ts' };
 const doors = [{ published: 8080, service: 'web', target: 3000 }];
@@ -71,6 +71,42 @@ test('a hunt counts each fault once and keeps the shortest way to it', () => {
   assert.deepEqual(book.faults[1].tests, ['shop', 'empty']);
   assert.deepEqual(book.faults.map((f) => [f.rule, f.rounds, f.total]), [['a', 3, 3], ['b', 2, 5]]);
   assert.deepEqual([book.rounds, book.actions, huntCode(book)], [5, 250, 1]);
+});
+
+test('each different error of the browser counts, also when they break the same rule', () => {
+  const page = 'http://localhost:8080/a';
+  const log = (text) => ({ name: 'consoleErrorEntries', value: [{ level: 'error', args: [text, 1] }] });
+  const thrown = { name: 'uncaughtExceptions', value: [{ text: 'boom' }] };
+  const read = (...l) => ({ name: 'shop', ...readTrace(lines(...l), 'localhost:8080') });
+  const first = read(state(page), state(page, { action: click, snapshots: [log('order 12345 is gone')] }), state(page, { snapshots: [log('order 67890 is gone'), thrown] }));
+  assert.deepEqual(first.errors.map((e) => [e.text, e.picture, e.total]), [['order 12345 is gone 1', 1, 1], ['boom', 2, 2]]);
+  assert.deepEqual(readTrace(lines(state(page, { snapshots: [{ name: 'orders', value: ['x'] }, { name: 'uncaughtExceptions', value: [] }] })), 'localhost:8080').errors, []);
+  const book = newBook();
+  assert.equal(addErrors(book, first).length, 2);
+  assert.equal(addErrors(book, first).length, 0);
+  assert.equal(addErrors(book, { ...read(state(page, { snapshots: [thrown] })), name: 'other' })[0].number, 2);
+  assert.deepEqual(book.errors.map((e) => [e.number, e.rounds, e.total, e.tests]), [[1, 2, 1, ['shop']], [2, 3, 0, ['shop', 'other']]]);
+});
+
+test('more errors than the tool keeps are not lost without a word', () => {
+  const value = Array.from({ length: 201 }, (_, i) => `error x${i}`);
+  const r = { name: 'shop', ...readTrace(lines(state('http://localhost:8080/', { snapshots: [{ name: 'uncaughtExceptions', value }] })), 'localhost:8080') };
+  const book = newBook();
+  addErrors(book, r);
+  assert.deepEqual([book.errors.length, book.moreErrors], [200, true]);
+  const twice = newBook();
+  addErrors(twice, { name: 'a', errors: r.errors });
+  assert.equal(twice.moreErrors, undefined);
+  addErrors(twice, { name: 'a', errors: [{ ...r.errors[0], key: 'new' }] });
+  assert.equal(twice.moreErrors, true);
+});
+
+test('errors with another cause stay apart', () => {
+  const status = (n) => `Failed to load resource: the server responded with a status of ${n}`;
+  assert.notEqual(errorKey(status(404)), errorKey(status(500)));
+  const at = (line, host = 'a') => errorKey(sayError({ args: ['x is null'], stackTrace: [{ name: 'show', url: `http://${host}/js/app.js`, line, column: 3 }] }));
+  assert.notEqual(at(10), at(20));
+  assert.equal(at(10), at(10, 'b:8080'));
 });
 
 test('a hunt that mostly could not run is not a pass', () => {

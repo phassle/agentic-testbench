@@ -63,11 +63,35 @@ export function sayAction(action) {
   return `${kind.replace(/(?<=[a-z])(?=[A-Z])/g, ' ').toLowerCase()}${target}${typed ? ` ${JSON.stringify(String(typed).slice(0, 40))}` : ''}`;
 }
 
+// The readings of Bombadil's own rules. They are in the trace when the rules file takes something from its defaults.
+const ERRORS = /^(consoleErrorEntries|uncaughtExceptions|\w*rejections?)$/i;
+const MOST = 200;
+
+/** One error of the browser as text: the message, then where it came from. */
+export function sayError(e) {
+  if (typeof e !== 'object' || !e) return String(e);
+  const plain = (x) => (typeof x === 'string' ? x : JSON.stringify(x));
+  const message = Array.isArray(e.args) ? e.args.map(plain).join(' ') : e.message ?? e.text ?? e.reason;
+  if (message == null) return JSON.stringify(e).slice(0, 1500);
+  const frames = (Array.isArray(e.stackTrace) ? e.stackTrace : []).slice(0, 6).map((f) => `  at ${f.name || '(no name)'} (${f.url}:${f.line}:${f.column})`);
+  return [plain(message).slice(0, 1200), ...frames].join('\n');
+}
+
+/** Two errors with the same key are the same error: other ids, addresses and columns do not make a new one. */
+export const errorKey = (text) => text
+  .replace(/https?:\/\/[^\s"')]*?([\w.-]+\.\w+:\d+)(?::\d+)?/g, '$1')
+  .replace(/https?:\/\/[^/\s"')]+/g, '')
+  .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id')
+  .replace(/(?<![:\d])\d{4,}/g, '#')
+  .split('\n').slice(0, 2).join('\n').slice(0, 400);
+
 /** Reads the trace: what the run did, and the first time that each rule broke, with the steps before it. */
 export function readTrace(text, host) {
   const states = text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
   const pages = new Set();
   const broken = new Map();
+  const errors = new Map();
+  let more = false;
   const steps = [];
   let actions = 0;
   let error;
@@ -87,6 +111,16 @@ export function readTrace(text, host) {
     for (const f of fresh) if (f.page === url.pathname + url.search) f.picture = index;
     fresh = [];
     if (url.host === host) pages.add(url.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}|(?<=\/)\d+(?=\/|$)/g, ':id'));
+    for (const s of metadata.snapshots ?? []) {
+      if (!ERRORS.test(s.name) || !Array.isArray(s.value)) continue;
+      for (const e of s.value) {
+        const text = sayError(e);
+        const key = errorKey(text);
+        if (errors.has(key)) continue;
+        if (errors.size >= MOST) { more = true; continue; }
+        errors.set(key, { key, text, page: url.pathname + url.search, picture: index, steps: steps.slice(-12), total: steps.length - 1 });
+      }
+    }
     for (const v of metadata.violations ?? []) {
       const rule = typeof v === 'string' ? v : v.name;
       if (broken.has(rule)) continue;
@@ -95,7 +129,7 @@ export function readTrace(text, host) {
       fresh.push(fault);
     }
   }
-  return { actions, pages: [...pages], broken: [...broken.values()], error };
+  return { actions, pages: [...pages], broken: [...broken.values()], errors: [...errors.values()], moreErrors: more, error };
 }
 
 /** 0 no rule broke, 1 a rule broke, 2 the run proves nothing. */
@@ -120,7 +154,7 @@ export function sayDuration(seconds) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
 
-export const newBook = () => ({ rounds: 0, failed: 0, actions: 0, pages: [], faults: [] });
+export const newBook = () => ({ rounds: 0, failed: 0, actions: 0, pages: [], faults: [], errors: [] });
 
 /** Puts one round in the book. Returns the faults to save a picture of: the new ones, and those with a shorter way to them. */
 export function addRound(book, r) {
@@ -137,6 +171,26 @@ export function addRound(book, r) {
     if (old) Object.assign(old, fault, { rounds: old.rounds });
     else book.faults.push(fault);
     out.push({ fault: old ?? fault, isNew: !old });
+  }
+  return out;
+}
+
+/**
+ * Puts the errors of one round in the book. A rule such as "nothing in the error log" is one fault, also when ten different errors break it.
+ * Here each of them counts. Returns the ones to save a picture of.
+ */
+export function addErrors(book, r) {
+  const out = [];
+  if (r.moreErrors) book.moreErrors = true;
+  for (const { picture, ...e } of r.errors ?? []) {
+    const old = book.errors.find((x) => x.key === e.key);
+    if (old) old.rounds++, (old.tests = [...new Set([...old.tests, r.name])]);
+    if (!old && book.errors.length >= MOST) book.moreErrors = true;
+    if (old ? old.total <= e.total : book.errors.length >= MOST) continue;
+    const error = { ...e, number: old?.number ?? book.errors.length + 1, tests: old?.tests ?? [r.name], rounds: old?.rounds ?? 1, phone: r.phone, state: picture };
+    if (old) Object.assign(old, error);
+    else book.errors.push(error);
+    out.push(old ?? error);
   }
   return out;
 }

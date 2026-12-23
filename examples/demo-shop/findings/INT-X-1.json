@@ -18,5 +18,6 @@
   "An order by a user with no email row sends no mail and is marked mail_sent = 0",
   "The mail call carries an Idempotency-Key header equal to the order id"
  ],
- "foundBy": "lens-integrations"
+ "foundBy": "lens-integrations",
+ "part": "Orders api"
 }

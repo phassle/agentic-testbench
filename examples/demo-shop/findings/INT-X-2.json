@@ -18,5 +18,6 @@
   "The production api image does not contain seed.py",
   "A pipeline run on a pull request executes the api and web tests"
  ],
- "foundBy": "lens-integrations"
+ "foundBy": "lens-integrations",
+ "part": "Database"
 }

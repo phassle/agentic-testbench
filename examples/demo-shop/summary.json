@@ -145,5 +145,41 @@
     "A restart of the api or a slow api was not tried, because the containers could not be stopped during the review.",
     "Browsers other than a plain HTTP client were not used, so the page script's behaviour on a slow connection was read, not seen.",
     "Not every medium finding had a second reviewer: five were checked, and one of them was rejected. All critical and high findings were checked."
+  ],
+  "business": [
+    {
+      "title": "Customers can see and use each other's accounts",
+      "text": "Nobody needs a password to act as another customer. Do not open the shop for real customers before this is corrected.",
+      "findings": [
+        "SEC-A01-1",
+        "SEC-A01-2"
+      ]
+    },
+    {
+      "title": "The buyer decides the price",
+      "text": "An order can cost 0, and normal prices can lose a cent. The takings of the shop are not reliable.",
+      "findings": [
+        "COR-R2-1",
+        "COR-A01-1"
+      ]
+    },
+    {
+      "title": "One odd request closes the shop",
+      "text": "The web site stops, and stays closed until a person starts it again.",
+      "findings": [
+        "REL-X-1",
+        "REL-R3-1"
+      ]
+    }
+  ],
+  "needs": [
+    {
+      "title": "Choose where the prices come from.",
+      "text": "We recommend a small price table in the database."
+    },
+    {
+      "title": "Choose how sign-in works.",
+      "text": "We recommend random session tokens that are saved in the database."
+    }
   ]
 }

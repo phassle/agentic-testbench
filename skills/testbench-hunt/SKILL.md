@@ -35,7 +35,9 @@ First ask where the user wants to follow the hunt, unless they said it already. 
 
 Say this before you choose the artifact: the page has pictures of the product and a list of its faults, and it leaves the computer. Keep it private. No way to publish a page, or to wake up again by yourself while the hunt runs? Say so, and use the local file.
 
-Run `.testbench/tb hunt --for <time> --every <time>` in the background. The page has the faults so far with pictures, the time that is left, load, CPU, free disk, and **when the next report comes**. A new fault gives a report at once. The same numbers are in `.testbench/run/hunt/hunt.json`: `state`, `faults`, `measure`, `nextReport`.
+Run `.testbench/tb hunt --for <time> --every <time>` in the background. The page has the faults so far with pictures, the time that is left, load, CPU, free disk, and **when the next report comes**. A new fault gives a report at once. The same numbers are in `.testbench/run/hunt/hunt.json`: `state`, `faults`, `errors`, `measure`, `nextReport`.
+
+A rule such as "nothing in the error log" is **one** fault, also when ten different errors break it. So the hunt also keeps each different error that the browser reported: `errors` in `hunt.json`, with its steps, how many rounds had it, and a picture in `.testbench/run/hunt/errors/<number>.jpeg`. This needs a rules file that takes something from Bombadil's `defaults`.
 
 Give the user the path or the address, and the time of the next report. For an artifact, repeat at each `nextReport`: read `hunt.json`, publish the page, and tell the user only about a new fault or a warning (little disk, too much load). `state` is no longer `running`? Publish the last page and go on with step 3.
 
@@ -43,17 +45,29 @@ Do not change the product or use the stack while the hunt runs. To stop early, s
 
 ## 3. Sort
 
-For each fault, look at the picture and do the steps by hand. Then it is one of these:
+Sort the broken rules in `faults` and the list in `errors`. For each one, look at the picture and do the steps by hand. Then it is one of these:
 
 - **a fault**: you saw it in the product, and you found the line in the code;
 - **the rule was wrong**: correct the rule, and say what you misunderstood. Do not make a rule weaker only to get a pass;
-- **not seen again**: keep it, with the steps and "suspected".
+- **not seen again**: keep it, with the steps and "suspected";
+- **not the product**: it comes from the sealed copy, such as an address on the internet that the seal stops, or from test data that is missing.
 
-Two rules with the same cause are one fault.
+Two rules or errors with the same cause are one fault.
+
+Write one file for each fault, `.testbench/run/hunt-findings/<id>.json`, with ids `HUNT-01`, `HUNT-02` and so on. The format and the severities are the ones of a review: [FINDING.md](../testbench-review/FINDING.md). These things are special here:
+
+- `covers`: the names of the broken rules, and texts from `errors`, that this fault explains: `["everyOrderHasAPrice", "orders is not iterable"]`. Take a text that only this fault has: the report lists under "Seen in the hunt as" what each fault covers, so check that list. A rule or an error that no file covers stays in the report as "not sorted".
+- `steps`, `expected`, `actual` and `part`: always write them. The steps are the shortest way that you repeated by hand, not the random clicks.
+- A wrong rule, or something that is not the product: `"status": "rejected"`, with `rejectedBecause` and `checkedBy`. It lands under "False alarms", so that nobody looks at it again.
+- Pictures: put them in `.testbench/run/hunt-findings/<id>/`, as `.jpeg`.
+
+A line number in an error can differ from your files, because Bombadil changes the scripts before they run. Repeat the error in a normal browser, or search for the name of the function.
+
+Then run `.testbench/tb review report`: the page "Bug hunt" shows the faults, worst first, with filters. These files stay when a new hunt starts. Move them away when they are about an old version of the product.
 
 ## 4a. Only find
 
-Give the list, worst first: what the user sees, the steps, the cause with file and line, and how often it came. Change nothing in the product. Offer to make tests, or to correct them. With Matt Pocock's skills installed, also ask if the user wants the faults as issues: [ISSUES.md](../testbench-review/ISSUES.md).
+Give the list, worst first, with the severity of each: what the user sees, the steps, the cause with file and line, and how often it came. Change nothing in the product. Offer to make tests, or to correct them. With Matt Pocock's skills installed, also ask if the user wants the faults as issues: [ISSUES.md](../testbench-review/ISSUES.md).
 
 ## 4b. Make tests
 

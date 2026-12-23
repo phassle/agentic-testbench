@@ -10,11 +10,13 @@ The menu at the top has five pages. Each page has its own parts, as tabs under i
 
 | Page | Parts | Comes from |
 |---|---|---|
-| **Start** | Summary, The next change, How to read the report | `headline`, `tasks`, `decisions`, `strengths`. When the review is not finished, a box says what is open |
-| **Bug hunt** | What it found, What we tested, Run the tests | the last `tb hunt`: `.testbench/run/hunt/` |
+| **Start** | Summary, The next change, How to read the report | `headline`, `business`, `needs`, `tasks`, `decisions`, `strengths`, and the number of findings of each severity. When the review is not finished, a box says what is open |
+| **Bug hunt** | What to correct, All errors, By rule, What we tested, False alarms, Run the tests | the last `tb hunt`: `.testbench/run/hunt/`, and the sorted faults in `.testbench/run/hunt-findings/` |
 | **Code review** | What to correct, All findings, State of each part, False alarms, How far to trust this | `summary.json`, `findings/*.json`, `files/<id>/` |
 | **Resources** | During the hunt, All numbers | load, CPU, memory and disk that the hunt measured |
 | **Speed** | How long it takes, Measure a change | the times that `tb` saved. Runs that failed are not in it |
+
+Each finding shows its severity in words and colour. The lists have filters for severity, part, kind and status, and a search. A number in a coloured field opens the list with that filter. An error of the hunt that nobody judged is "not sorted": sort it first, as in step 3 of the `testbench-hunt` skill.
 
 The menu always has all five. A page without numbers says which command to run, so run `tb hunt` before you make the report. The hunt and the review can be from different days: the report shows both dates.
 
@@ -24,6 +26,8 @@ The menu always has all five. A page without numbers says which command to run, 
 - **A task title** starts with a verb and names one result: "Make each order visible only to its owner". Not: "Security problems in orders".
 - **why:** what it costs to leave it, for a person who does not read code.
 - **size:** Small (hours), Medium (days) or Large (a plan of its own). A low finding can be in a task when it fits there, but it does not need one.
+- **business:** 2 to 4 points, for a person who decides about money. What can happen, to whom. No names of files or functions.
+- **needs:** what you wait for from a person, the most urgent first. Leave it out when there is nothing.
 - **decisions:** a question with the options, and which one you recommend.
 - **parts:** 3 to 10 parts, with names that the team uses. The verdict is honest, also when it is good.
 - **strengths:** something to keep, and how you know. Prompt 4 sends back what stops the worst things: use that. Leave it out before you make one up.

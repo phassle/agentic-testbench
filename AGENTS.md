@@ -15,7 +15,7 @@
 **You change this repo?**
 
 - `kit/` is what lands in a project: `tb` (shell), `tb.mjs` (Docker and commands), `lib.mjs` (logic without Docker), `random.mjs` (the random tests: the image, the trace, the verdict), `status.mjs` (the status page of a hunt), `context.mjs` (what an agent reads at the start), `review.mjs` and `report.html` (the full review), `fakes/`. No packages, no build. `install.sh` copies it.
-- `examples/demo-shop/` is a real review of `demo/`. After a change in `kit/report.html` or `kit/review.mjs`, run `node examples/build.mjs`: a test fails when `report.html` there is old.
+- `examples/demo-shop/` is a real review and a real hunt of `demo/`. After a change in `kit/report.html` or `kit/review.mjs`, run `node examples/build.mjs`: a test fails when `report.html` there is old.
 - The diagrams in the README are drawn by `docs/diagrams.mjs`. Change that file, not the SVG files.
 - `demo/` has faults on purpose (`skills/testbench-tutorial/FAULTS.md`). Leave them.
 - Before you hand over: `node --test test/*.test.mjs`, `test/demo.test.sh`, `test/demo.test.sh --no-node` (these two can run at the same time), and `test/private-words.sh`.

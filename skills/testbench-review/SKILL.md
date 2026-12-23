@@ -81,6 +81,8 @@ Read [REPORT.md](REPORT.md): what each part of the report must say. Then write `
 {
   "headline": "The most important result in one or two sentences, for a manager.",
   "quietRounds": 1,
+  "business": [{ "title": "What can happen to the company", "text": "In words for a manager", "findings": ["SEC-01"] }],
+  "needs": [{ "title": "What a person must do or choose.", "text": "What you recommend" }],
   "tasks": [{ "title": "Verb first, one result", "why": "What it costs to leave it", "size": "Small", "findings": ["SEC-01"] }],
   "parts": [{ "name": "Checkout", "verdict": "How good this part is, and why", "keep": "What not to change" }],
   "decisions": ["A question that the code cannot answer, with the options"],

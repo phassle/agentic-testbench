@@ -19,5 +19,6 @@
  ],
  "foundBy": "lens-database",
  "checkedBy": "C02",
- "rejectedBecause": "The risk does not happen with these query times and this load."
+ "rejectedBecause": "The risk does not happen with these query times and this load.",
+ "part": "Orders api"
 }

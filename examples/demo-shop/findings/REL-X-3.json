@@ -17,5 +17,6 @@
   "An api that sleeps 10 s makes /api/orders answer 504 within 6 s",
   "A failing mail call writes one error line to the api log"
  ],
- "foundBy": "lens-reliability"
+ "foundBy": "lens-reliability",
+ "part": "Web proxy"
 }

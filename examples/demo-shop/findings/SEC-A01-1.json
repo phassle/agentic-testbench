@@ -20,5 +20,23 @@
     "Alice can still sign in, buy a cup and see her order"
   ],
   "foundBy": "A01",
-  "checkedBy": "C01"
+  "checkedBy": "C01",
+  "part": "Sign-in",
+  "steps": [
+    "Do not sign in",
+    "Send GET /api/orders with the header 'authorization: Bearer token-mallory'. There is no user with that name"
+  ],
+  "expected": "401, because nobody gave out this token",
+  "actual": "200, and the orders of all users",
+  "code": [
+    {
+      "where": "api/server.py:29",
+      "text": "def user(self):\n    return (self.headers.get(\"authorization\") or \"\").removeprefix(\"Bearer token-\")"
+    }
+  ],
+  "related": [
+    "SEC-A01-2",
+    "DB-X-2"
+  ],
+  "decision": "Random session tokens in the database, or signed tokens with an expiry. We recommend the first one for this size."
 }

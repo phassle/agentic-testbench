@@ -76,6 +76,55 @@ test('the report gets the last hunt and the times of the runs that passed', () =
   assert.deepEqual(m.hunt, { state: 'finished', faults: [{ rule: 'noNull', image: 'data:image/jpeg;base64,QUJD' }, { rule: 'other' }] });
   assert.deepEqual(m.times, [{ label: 'check a', count: 3, median: 2, low: 1, high: 3 }, { label: 'up', count: 1, median: 9, low: 9, high: 9 }]);
 });
+test('an error of the hunt is not sorted until a finding covers it', () => {
+  const run = mkdtempSync(join(tmpdir(), 'run-'));
+  mkdirSync(join(run, 'hunt'));
+  mkdirSync(join(run, 'hunt-findings'));
+  const error = (number, text) => ({ number, text, page: '/shop/a', steps: ['open the page'], total: 0, rounds: 1 });
+  writeFileSync(join(run, 'hunt/hunt.json'), JSON.stringify({ state: 'finished', faults: [], errors: [error(1, 'x is not a function'), error(2, 'y is not a function')] }));
+  const list = () => measurements(run).huntFindings.map((f) => [f.id, f.severity]);
+  const put = (more) => writeFileSync(join(run, 'hunt-findings/HUNT-01.json'), JSON.stringify({ ...finding({ id: 'HUNT-01', foundBy: undefined, checkedBy: undefined }), ...more }));
+  try {
+    assert.deepEqual(list(), [['ERROR-1', 'unsorted'], ['ERROR-2', 'unsorted']]);
+    put({ covers: ['x is not a function'] });
+    assert.deepEqual(list(), [['HUNT-01', 'high'], ['ERROR-2', 'unsorted']]);
+    const [sorted] = measurements(run).huntFindings;
+    assert.deepEqual(sorted.explains, ['x is not a function']);
+    put({ covers: ['is not a function'], status: 'rejected', checkedBy: 'me', rejectedBecause: 'r' });
+    assert.deepEqual(measurements(run).huntFindings.map((f) => f.explains), [['x is not a function', 'y is not a function']], 'a wide text hides nothing');
+    put({});
+    assert.equal(list().length, 3);
+    for (const wrong of [{ covers: [''] }, { covers: 'x is not a function' }, { severity: 'huge' }, { status: 'rejected' }]) {
+      put(wrong);
+      assert.throws(list, /Correct run\/hunt-findings first/);
+    }
+  } finally {
+    rmSync(run, { recursive: true });
+  }
+});
+test('a broken rule that nobody judged is in the list, also beside errors of the browser', () => {
+  const run = mkdtempSync(join(tmpdir(), 'run-'));
+  mkdirSync(join(run, 'hunt'));
+  mkdirSync(join(run, 'hunt-findings'));
+  const more = { page: '/', steps: [], total: 0, rounds: 1 };
+  const hunt = (errors) => writeFileSync(join(run, 'hunt/hunt.json'), JSON.stringify({ faults: [{ rule: 'thePriceIsRight', ...more }, { rule: 'noUncaughtExceptions', ...more }], errors }));
+  const ids = () => measurements(run).huntFindings.map((f) => f.id);
+  try {
+    hunt([{ number: 1, text: 'boom', ...more }]);
+    assert.deepEqual(ids(), ['RULE-1', 'ERROR-1']);
+    hunt();
+    assert.deepEqual(ids(), ['RULE-1', 'RULE-2']);
+    writeFileSync(join(run, 'hunt-findings/HUNT-01.json'), JSON.stringify(finding({ id: 'HUNT-01', covers: ['thePriceIsRight'] })));
+    assert.deepEqual(ids(), ['HUNT-01', 'RULE-2']);
+  } finally {
+    rmSync(run, { recursive: true });
+  }
+});
+test('what a finding can also have must have the right form', () => {
+  const bad = (more) => findingProblems(finding(more), 'SEC-1.json').length;
+  assert.equal(bad({ part: 'Shop', steps: ['a'], expected: 'b', actual: 'c', code: [{ where: 'a.js:1', text: 'x' }], test: { file: 't.js', text: 'x' } }), 0);
+  for (const more of [{ part: 1 }, { steps: 'a' }, { related: [1] }, { code: [{ text: 'x' }] }, { test: { file: 't.js' } }, { change: 'x' }]) assert.equal(bad(more), 1, JSON.stringify(more));
+});
 test('a report without a review says so', () => {
   const dir = mkdtempSync(join(tmpdir(), 'none-'));
   const html = readFileSync(report(kit, dir, 'x', noReview(), undefined, { times: [], context: [] }), 'utf8');

@@ -17,5 +17,6 @@
   "A backup file newer than 24 hours exists outside the data volume",
   "A restore of the newest backup into a new volume gives the same row counts"
  ],
- "foundBy": "lens-reliability"
+ "foundBy": "lens-reliability",
+ "part": "Deployment"
 }

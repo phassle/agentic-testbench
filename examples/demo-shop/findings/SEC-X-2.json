@@ -17,5 +17,6 @@
   "A 1 MB POST to /api/signin returns 413 and memory of web stays flat"
  ],
  "foundBy": "lens-security",
- "checkedBy": "C02"
+ "checkedBy": "C02",
+ "part": "Web proxy"
 }

@@ -17,5 +17,23 @@
   ],
   "foundBy": "R2",
   "status": "confirmed",
-  "checkedBy": "C03"
+  "checkedBy": "C03",
+  "part": "Orders api",
+  "steps": [
+    "Sign in as bob",
+    "Send POST /api/orders with {\"item\":\"Cup\",\"price\":0.004}",
+    "Get the list of orders"
+  ],
+  "expected": "400, or an order with the price of the shop",
+  "actual": "201, and an order of 0 cents",
+  "code": [
+    {
+      "where": "api/server.py:47",
+      "text": "(self.user(), data[\"item\"], to_cents(data[\"price\"]))"
+    }
+  ],
+  "related": [
+    "COR-A01-1"
+  ],
+  "risk": "When the server gets its own price list, an item that is not in the list can no longer be sold. Put all items in it first."
 }

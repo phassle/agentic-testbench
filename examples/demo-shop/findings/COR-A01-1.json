@@ -17,5 +17,6 @@
   "POST with price -5 returns 400"
  ],
  "foundBy": "A01",
- "checkedBy": "C01"
+ "checkedBy": "C01",
+ "part": "Prices"
 }

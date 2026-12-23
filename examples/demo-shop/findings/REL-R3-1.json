@@ -17,5 +17,6 @@
     "The web process does not exit when fetch to the api fails"
   ],
   "foundBy": "R3",
-  "checkedBy": "C05"
+  "checkedBy": "C05",
+  "part": "Web proxy"
 }

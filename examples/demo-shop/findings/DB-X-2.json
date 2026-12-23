@@ -18,5 +18,6 @@
   "Inserting an order without item is refused by the database",
   "users.password does not contain the password text"
  ],
- "foundBy": "lens-database"
+ "foundBy": "lens-database",
+ "part": "Database"
 }

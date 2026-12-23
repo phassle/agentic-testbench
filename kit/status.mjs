@@ -71,12 +71,16 @@ article{background:var(--box);border-left:4px solid var(--bad);margin:10px 0}ol{
 ${warnings(m).map((w) => `<p class="warn">${esc(w)}</p>`).join('\n')}
 <div class="cards">
 ${card('Different faults', book.faults.length, book.failed ? `${book.failed} rounds could not run` : '')}
+${book.errors?.length ? card('Errors in the browser', book.errors.length, 'not sorted yet') : ''}
 ${card('Rounds', book.rounds, `${book.actions} actions, ${book.pages.length} pages`)}
 ${m ? card('Load', m.load === null ? '–' : m.load.toFixed(1), `on ${m.cores} cores`) + card('CPU', m.cpu === null ? '–' : `${m.cpu} %`, m.where) + card('Disk free', m.disk ? gb(m.disk.free) : '–', m.disk ? `of ${gb(m.disk.size)}` : '') + card('The product', m.stack ? gb(m.stack.memory) : '–', m.stack ? `memory, ${m.stack.cpu} % of one core` : 'not running now') : ''}
 </div>
 </header><main>
 <h2>What it found</h2>
 ${faults || `<p class="dim">Nothing ${running ? 'yet' : 'that these rules can see'}.</p>`}
+${book.errors?.length ? `<h2>Different errors in the browser</h2>
+<p class="dim">Nobody has judged them yet. Some can have the same cause, or come from the sealed copy.${book.moreErrors ? ' There were more than the tool keeps.' : ''}</p>
+<ul>${[...book.errors].sort((a, b) => b.rounds - a.rounds).slice(0, 50).map((e) => `<li>${esc(e.text.split('\n')[0].slice(0, 200))} <small>in ${e.rounds} rounds, on ${esc(e.page.slice(0, 100))}</small></li>`).join('')}</ul>` : ''}
 <h2>The last reports</h2>
 <div class="scroll"><table><tr><th>Time<th>Rounds<th>Actions<th>Faults<th>Load<th>CPU<th>Disk free
 ${rows}</table></div>

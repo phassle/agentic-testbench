@@ -15,5 +15,6 @@
     "bob's GET /orders does not contain alice's orders"
   ],
   "foundBy": "A01",
-  "checkedBy": "C01"
+  "checkedBy": "C01",
+  "part": "Sign-in"
 }

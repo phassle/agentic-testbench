@@ -15,5 +15,6 @@
   "Two clicks within 100 ms make one order"
  ],
  "status": "suspected",
- "foundBy": "R2"
+ "foundBy": "R2",
+ "part": "Web page"
 }

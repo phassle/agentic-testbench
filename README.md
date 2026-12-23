@@ -149,11 +149,13 @@ The browser runs inside the sealed stack, so a wild click can't send an email or
 
 ## Let it hunt for two hours
 
-`tb hunt --for 2h` is the long version. It runs round after round, each from fresh test data, on a large and a small screen. A fault shows as soon as it turns up, and the same fault counts once. At the end you have a list with a picture and the shortest way to each fault.
+`tb hunt --for 2h` is the long version. It runs round after round, each from fresh test data, on a large and a small screen. A fault shows as soon as it turns up, and the same fault counts once. At the end you have a list with a picture and the shortest way to each fault. It also keeps each different error that the browser reported, so ten script errors are ten lines and not one.
 
 You can follow it while it runs. A status page shows the faults so far with pictures, the load, CPU and free disk of your computer, and when the next report comes. The agent asks where you want it: as a file on your computer that updates every minute, or as an artifact that you can open on your phone. The artifact leaves your computer, and it shows pictures of your product and its faults, so keep it private.
 
 Before the hunt, the agent reads your code and writes the rules: a price is the same in two places, a reload loses nothing, no page says `null`. The hunt can only find what a rule can see.
+
+The agent then goes through the list, repeats each fault by hand and gives it a severity: critical, high, medium or low. An error that nobody has judged says "not sorted" in the report.
 
 Then you choose what happens with the list. The [`testbench-hunt`](skills/testbench-hunt/SKILL.md) skill can stop there. Or it writes a test for each fault, next to your other tests, so `tb check` and your CI run it from then on. Until somebody corrects the fault, the test is marked as known, and it tells you when the fault is gone.
 
@@ -267,7 +269,7 @@ The review doesn't touch your code. The tool shows files that nobody read, findi
 
 You get one HTML file. Keep it to yourself, because it can name open security holes. A review of a large codebase uses a lot of tokens, and the agent tells you how many areas there are before it starts.
 
-- [An example report](examples/demo-shop/report.html) of the demo shop. It has five pages: the start, the bug hunt, the code review with 25 findings, the resources that the hunt used, and how fast the checks are. Download it and open it in a browser.
+- [An example report](examples/demo-shop/report.html) of the demo shop. It has five pages: the start, the bug hunt, the code review with 25 findings that you can filter by severity and part, the resources that the hunt used, and how fast the checks are. Download it and open it in a browser.
 - [The template](kit/report.html), and [what each part must say](skills/testbench-review/REPORT.md).
 - [The prompts](skills/testbench-review/PROMPTS.md) for each agent.
 

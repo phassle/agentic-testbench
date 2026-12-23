@@ -65,6 +65,11 @@ export function findingProblems(f, name, known = () => true) {
   for (const path of new Set(localPaths(f))) need(false, `names a local file that the reader does not have: ${path}. Put its content in the text, or the file in review/files/${f.id}/`);
   if (f.checkedBy) need(f.checkedBy !== f.foundBy, 'the reviewer who found it cannot also check it');
   if (f.status === 'rejected') need(f.checkedBy && f.rejectedBecause, 'a rejected finding needs "checkedBy" and "rejectedBecause"');
+  // What a finding can also have. The report shows each one that is there.
+  for (const key of ['part', 'expected', 'actual', 'risk', 'decision']) need(f[key] == null || typeof f[key] === 'string', `"${key}" must be text`);
+  for (const key of ['steps', 'related']) need(f[key] == null || (Array.isArray(f[key]) && f[key].every((x) => typeof x === 'string')), `"${key}" must be a list of texts`);
+  need(f.code == null || (Array.isArray(f.code) && f.code.every((c) => c?.where && typeof c.text === 'string')), '"code" must be a list of { where, text }');
+  for (const key of ['test', 'change']) need(f[key] == null || (f[key].file && typeof f[key].text === 'string'), `"${key}" must be { file, text }`);
   // Never repeat a secret in a report. These are the usual shapes of real keys.
   need(!hasSecret(JSON.stringify(f)), 'it seems to hold a secret. Name the file and the line, never the value');
   return out;
@@ -170,18 +175,62 @@ export function report(here, dir, name, s, builtAt = new Date().toISOString(), m
 /** For a report when nobody did a review. The report says so on each page about it. */
 export const noReview = () => ({ plan: { startedAt: null, areas: [] }, files: 0, readFiles: 0, findings: [], summary: null, problems: [] });
 
+const picture = (path) => `data:image/jpeg;base64,${readFileSync(path, 'base64')}`;
+const pictures = (dir) => (existsSync(dir) ? readdirSync(dir).filter((n) => /\.jpe?g$/.test(n)).sort().map((n) => join(dir, n)) : []);
+
+// These rules break when the browser reports an error. The errors are in the list one by one, so the rule is not one more.
+const ABOUT_ERRORS = /^no(UncaughtExceptions|UnhandledPromiseRejections|ConsoleErrors)$/;
+
+/**
+ * What the hunt found, one by one. Sorted: run/hunt-findings/<id>.json, in the format of a review finding, with pictures in run/hunt-findings/<id>/.
+ * A broken rule or an error in hunt.json that no finding "covers" is still in the list, as "not sorted": nobody has judged it.
+ * Each finding shows what it covers, so that a text that covers too much is seen.
+ */
+export function huntFindings(run, { faults = [], errors = [] } = {}) {
+  const dir = join(run, 'hunt-findings');
+  const problems = [];
+  const found = [];
+  for (const [name, f, error] of folder(dir)) {
+    if (error) { problems.push(error); continue; }
+    const full = { foundBy: 'the bug hunt', ...f };
+    problems.push(...findingProblems(full, name));
+    const right = full.covers == null || (Array.isArray(full.covers) && full.covers.every((x) => typeof x === 'string' && x.trim().length > 7));
+    if (!right) problems.push(`${name}: "covers" must be a list of names of rules or texts from the errors, each of 8 characters or more`);
+    found.push({ ...full, explains: [], files: [], images: pictures(join(dir, String(f.id))).map(picture) });
+  }
+  if (problems.length) throw new Error(`Correct run/hunt-findings first:\n${problems.join('\n')}`);
+  const open = [];
+  const add = (id, title, x, shot, summary, evidence, hit) => {
+    const by = found.filter((f) => f.covers?.some(hit));
+    for (const f of by) f.explains.push(title);
+    if (by.length) return;
+    const steps = x.steps ?? [];
+    open.push({ id, title, severity: 'unsorted', status: 'unsorted', lens: '', part: /^\/([\w-]+)/.exec(x.page)?.[1] ?? '', rounds: x.rounds, summary: `${summary} Nobody has judged yet how serious it is.`, impact: '', where: [x.page], evidence, fix: '', acceptance: [],
+      steps: [...(x.total >= steps.length && x.total ? [`${x.total - steps.length + 1} earlier steps`] : []), ...steps], files: [], images: existsSync(shot) ? [picture(shot)] : [] });
+  };
+  faults.forEach((f, i) => {
+    if (errors.length && ABOUT_ERRORS.test(f.rule)) return;
+    add(`RULE-${i + 1}`, f.rule, f, join(run, 'hunt', `${f.rule}.jpeg`), 'This rule broke during random clicks.', `The rule ${f.rule} broke.`, (x) => x === f.rule);
+  });
+  for (const e of errors) add(`ERROR-${e.number}`, e.text.split('\n')[0].slice(0, 160), e, join(run, 'hunt/errors', `${e.number}.jpeg`), 'The browser reported this error during random clicks.', e.text, (x) => e.text.includes(x));
+  return found.length + open.length ? { huntFindings: [...found, ...open] } : {};
+}
+
 /** What the hunt and the checks left in .testbench/run: the pages "Bug hunt", "Resources" and "Speed" of the report. */
 export function measurements(run) {
   const lines = (name) => (existsSync(join(run, name)) ? readFileSync(join(run, name), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
   const out = { times: [], context: lines('context.jsonl') };
   const file = join(run, 'hunt/hunt.json');
+  let found;
   if (existsSync(file)) {
-    const { page, doing, nextReport, code, ...hunt } = JSON.parse(readFileSync(file, 'utf8'));
+    const { page, doing, nextReport, code, errors: all, ...hunt } = JSON.parse(readFileSync(file, 'utf8'));
+    found = { faults: hunt.faults, errors: all };
     out.hunt = { ...hunt, faults: hunt.faults.map(({ picture, ...f }) => {
       const image = join(run, 'hunt', `${f.rule}.jpeg`);
       return existsSync(image) ? { ...f, image: `data:image/jpeg;base64,${readFileSync(image, 'base64')}` } : f;
     }) };
   }
+  Object.assign(out, huntFindings(run, found));
   const by = {};
   // A command that failed can stop early, so its time says nothing.
   for (const t of lines('times.jsonl')) if (!t.code) (by[t.label] ??= []).push(t.seconds);

@@ -7,7 +7,7 @@ import { cpus, loadavg } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hash, isCode, measurements, noReview, openPoints, report, start, state } from './review.mjs';
-import { addRound, duration, huntCode, IMAGE, IMAGE_FILE, newBook, plantModel, randomProblems, readTrace, roundSeconds, sayDuration, script, verdict } from './random.mjs';
+import { addErrors, addRound, duration, huntCode, IMAGE, IMAGE_FILE, newBook, plantModel, randomProblems, readTrace, roundSeconds, sayDuration, script, verdict } from './random.mjs';
 import { readContext } from './context.mjs';
 import { addStats, busy, MARK, statusPage } from './status.mjs';
 import { DOOR, configProblems, outsideHosts, pickChecks, ranNoTest, seal, startState } from './lib.mjs';
@@ -465,7 +465,7 @@ async function random(args) {
   for (const t of tests) {
     const r = await runRandom(c, t, options);
     sayRandom(r);
-    const { out, steps, text, ...kept } = r;
+    const { out, steps, text, errors, moreErrors, ...kept } = r;
     appendFileSync(join(RUN, 'random', 'runs.jsonl'), JSON.stringify({ ...kept, at: new Date().toISOString() }) + '\n');
     worst = worst === 1 || r.code === 1 ? 1 : Math.max(worst, r.code);
   }
@@ -586,6 +586,11 @@ async function hunt(args) {
         if (isNew) fault.first = Date.now();
         if (isNew) console.log(`${sayDuration(passed()).padStart(10)}  NEW  ${fault.rule}  (${test.name}${phone ? ', small screen' : ''})`);
       }
+      for (const error of addErrors(book, r)) {
+        const picture = join(dir, 'errors', `${error.number}.jpeg`);
+        mkdirSync(dirname(picture), { recursive: true });
+        await savePicture(r.out, error.state, picture);
+      }
       await write();
       if (passed() - said >= 1200 && total - passed() > 60) (said = passed()), console.log(`${sayDuration(passed()).padStart(10)}  ${book.rounds} rounds, ${book.actions} actions`);
     }
@@ -602,6 +607,7 @@ async function hunt(args) {
   if (missed.length) console.log(`note: the time was too short for ${missed.join(', ')}.`);
   if (book.failed) console.log(`note: ${book.failed} rounds could not run.`);
   for (const f of book.faults) console.log(`\n  Rule    ${f.rule}  (${f.tests.join(', ')})\n  Seen    in ${f.rounds} of ${book.rounds} rounds\n  Page    ${f.page}\n  Steps   ${f.total > f.steps.length ? `${f.total - f.steps.length + 1} earlier steps, then: ` : ''}${f.steps.join('  >  ')}\n  Picture ${f.picture}`);
+  if (book.errors.length) console.log(`\nnote: the browser reported ${book.errors.length} different error${book.errors.length === 1 ? '' : 's'}${book.moreErrors ? ', and more than the tool keeps' : ''}. Nobody has judged them yet. They are in "errors" in ${relative(ROOT, join(dir, 'hunt.json'))}, and in the report.`);
   if (!code) console.log('note: a pass means that this hunt found nothing with the rules that you have.');
   return code;
 }

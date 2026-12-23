@@ -68,6 +68,14 @@ expect 0 "" "the status page has the picture" grep -q "data:image/jpeg;base64" .
 echo mine > mine.html; expect 2 "is not a status page" "a hunt does not write over another file" $tb hunt --for 12s --status mine.html; rm mine.html
 expect 0 "" "the hunt keeps a picture" test -s .testbench/run/hunt/theOrderCostsWhatTheButtonSays.jpeg
 expect 2 "--for needs a time" "a time that is not a time is not a hunt" $tb hunt --for soon
+cp web/page.mjs page.keep
+sed -i.bak "s/^show();\$/show(); console.error('planted line', 1); setTimeout(() => { throw new Error('planted error'); }); Promise.reject(new Error('planted rejection'));/" web/page.mjs && rm web/page.mjs.bak
+expect 1 "note: the browser reported" "a hunt says that the browser reported errors" $tb hunt --for 12s
+for e in line error rejection; do expect 0 "" "the hunt keeps the error of the browser on its own: planted $e" grep -q "\"text\": \"[^\"]*planted $e" .testbench/run/hunt/hunt.json; done
+expect 0 "" "an error of the browser has a picture" test -s .testbench/run/hunt/errors/1.jpeg
+expect 0 "" "the report is made with the errors" $tb review report
+expect 0 "" "an error that nobody judged is in the report as not sorted" grep -q '"id":"ERROR-1"' .testbench/run/review/report.html
+mv page.keep web/page.mjs
 expect 1 "does not pass before the fault" "a random test that already fails cannot be proved" $tb prove
 expect 1 "verify stopped at: random tests" "verify does not pass with the fault" $tb verify
 sed -i.bak 's/int(price \* 100)/round(price * 100)/' api/prices.py && rm api/prices.py.bak

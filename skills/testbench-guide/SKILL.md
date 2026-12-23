@@ -10,11 +10,41 @@ You lead the user through eight steps. Each step ends with something that they c
 ## How to lead
 
 - **Measure, show, propose, ask, change, measure again.** In that order, in every step. Never change a file of the project, install a package or turn something off without a yes for exactly that.
-- **One message per step,** short: what you saw, with numbers. What you propose, best first, at most five. What each one costs. Then one question.
+- **Open each step with its plan,** before any work: see "The start of a step".
+- **One result message per step,** short: what you saw, with numbers. What you propose, best first, at most five. What each one costs. Then one question.
 - **Every step can be skipped.** Write down that it was, and go on.
 - **Save where you are** in `.testbench/GUIDE.md` after each step: what you measured, what the user chose, what is left. Read it first when it exists, and continue there.
 - **Let subagents do the reading,** when you have them, so that your own memory stays free for the user. Work that takes long goes in the background, and you go on with the next step.
 - A command that could not run is not a pass. Say what you did not check.
+
+## The start of a step
+
+The user must always know where they are. Before the first command of a step, send this, in the user's language:
+
+> **Step 3 of 8: The fast inner loop**
+> **Goal:** a check after each small change takes seconds, not minutes.
+> **Plan:** 1. measure today's commands · 2. find what costs most · 3. show you a proposal · 4. change what you choose · 5. measure again
+> **You get:** a table with the times before and after.
+> **I need from you:** one choice, after the measurement. **Time:** about 30 minutes.
+>
+> ✅ 1 What the agent reads · ✅ 2 Sealed copy · **▶ 3 Fast inner loop** · 4 Skills · 5 Logs · 6 Random tests · 7 Review · 8 Report
+
+- The plan has three to five points that fit **this** product, from what you know now. Do not copy the example.
+- Give a time only when you have a basis for it. Else say what decides it.
+- A step that was skipped has ⏭ in the line, and one that waits for something has ⏸.
+- **In a long step, start each update with where you are:** "Step 6 of 8, part 2 of 4: the hunt runs, 1 h 10 min of 2 h. Next: sort the faults." The same when the user comes back, or asks about something else in between.
+- **End each step with one line:** what is done, what is left open, and the name of the next step.
+
+| Step | Goal, in plain words | The user gets |
+|---|---|---|
+| 1 What the agent reads | the agent starts with correct and short instructions | the number of tokens before and after |
+| 2 Sealed copy | a copy of the product that is safe to break and cannot reach the outside | the product running with made-up data, and the proof that it is sealed |
+| 3 Fast inner loop | a check after each small change takes seconds | the times before and after |
+| 4 Skills | the agent works in small steps and proves what it does | the list of what is installed |
+| 5 Logs | the agent can see what happens inside the services | one real log line |
+| 6 Random tests | a robot clicks for hours and finds what nobody thought of | a page with sorted faults, each with a severity |
+| 7 Review | senior reviewers read all code and look for what can hurt | findings that are checked, with a severity |
+| 8 Report | everything in one place, and the first fault corrected | the report, the tasks, and what is better now |
 
 ## 0. Agree
 

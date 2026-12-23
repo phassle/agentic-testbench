@@ -1,0 +1,29 @@
+{
+  "id": "HUNT-02",
+  "title": "A visitor without a name is greeted with 'Welcome, null!'",
+  "lens": "correctness",
+  "severity": "low",
+  "status": "confirmed",
+  "part": "Web page",
+  "where": [
+    "web/page.mjs:2"
+  ],
+  "summary": "The greeting uses the name from the address. When the address has no name, the text is null.",
+  "steps": [
+    "Open the shop at its plain address, without ?name="
+  ],
+  "expected": "A greeting without a name",
+  "actual": "Welcome, null!",
+  "impact": "The first page that a new visitor sees looks broken. Nothing stops working.",
+  "evidence": "The rule noPageShowsNullUndefinedOrNaN broke in 2 of 4 rounds: both rounds that started without a name in the address.",
+  "fix": "Use a greeting without a name when the address has none.",
+  "acceptance": [
+    "/ shows a greeting without the word null"
+  ],
+  "related": [
+    "COR-X-1"
+  ],
+  "covers": [
+    "noPageShowsNullUndefinedOrNaN"
+  ]
+}

@@ -17,5 +17,6 @@
   "An order in SEK is listed as SEK, not EUR",
   "1234567 cents are printed with a group separator for the chosen language"
  ],
- "foundBy": "lens-correctness"
+ "foundBy": "lens-correctness",
+ "part": "Web page"
 }

@@ -16,5 +16,6 @@
   "EXPLAIN QUERY PLAN of the per-user order list shows SEARCH ... USING INDEX",
   "Inserting an order for a user that is not in users fails"
  ],
- "foundBy": "lens-database"
+ "foundBy": "lens-database",
+ "part": "Database"
 }

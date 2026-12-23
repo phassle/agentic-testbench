@@ -17,5 +17,6 @@
   "Each request closes its database connection"
  ],
  "foundBy": "A01",
- "checkedBy": "C02"
+ "checkedBy": "C02",
+ "part": "Orders api"
 }

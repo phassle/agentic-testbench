@@ -17,5 +17,6 @@
     "With the api not answering for 10 s the page shows an error text within 10 s",
     "The Buy button is disabled until sign-in has finished"
   ],
-  "foundBy": "R3"
+  "foundBy": "R3",
+  "part": "Web page"
 }

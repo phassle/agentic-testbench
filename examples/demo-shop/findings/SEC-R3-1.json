@@ -17,5 +17,6 @@
     "'id -u' in the api and web containers is not 0",
     "The api can still write /data/shop.db and the web container still starts with read_only: true"
   ],
-  "foundBy": "R3"
+  "foundBy": "R3",
+  "part": "Deployment"
 }

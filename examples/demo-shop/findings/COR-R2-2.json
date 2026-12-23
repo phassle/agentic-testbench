@@ -18,5 +18,6 @@
   "A test posts an order to the server and reads the cents back"
  ],
  "status": "confirmed",
- "foundBy": "R2"
+ "foundBy": "R2",
+ "part": "Prices"
 }

@@ -19,5 +19,6 @@
     "After 'kill 1' in the web container compose starts it again within 10 s"
   ],
   "foundBy": "lens-reliability",
-  "checkedBy": "C01"
+  "checkedBy": "C01",
+  "part": "Deployment"
 }

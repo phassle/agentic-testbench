@@ -18,5 +18,6 @@
     "The eleventh wrong password for one name in a minute gets 429, and the right password works again after the wait"
   ],
   "foundBy": "lens-security",
-  "checkedBy": "C02"
+  "checkedBy": "C02",
+  "part": "Web page"
 }

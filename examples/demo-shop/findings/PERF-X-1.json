@@ -17,5 +17,6 @@
   "POST /api/orders answers within 100 ms while the mail service takes 5 s",
   "After a purchase the page loads at most 20 orders"
  ],
- "foundBy": "lens-performance"
+ "foundBy": "lens-performance",
+ "part": "Orders api"
 }
