@@ -3,5 +3,6 @@
   "version": "0.3.0",
   "description": "Proof of concept. Build a testbench around any codebase that can run in Docker: sealed start, made-up data, fast checks and random browser tests that are proved to find faults, and a full review. With a tutorial.",
   "author": { "name": "phassle" },
+  "license": "MIT",
   "repository": "https://github.com/phassle/agentic-testbench"
 }

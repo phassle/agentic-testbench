@@ -247,3 +247,7 @@ It has no seal, so make sure yourself that the program uses test data and can't 
 | [`examples/`](examples) | a real review of that shop |
 
 [Why the steps are in this order](docs/why.md) has the background.
+
+## License
+
+[MIT](LICENSE). The font in the report, [Outfit](https://github.com/Outfitio/Outfit-Fonts), has its own license, the SIL Open Font License 1.1.
