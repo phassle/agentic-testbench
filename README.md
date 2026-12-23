@@ -54,18 +54,59 @@ The guide goes through all of it. If you only want one part, paste one of these:
 
 The agent shows you a one-page plan and waits for your yes.
 
-### What the guide does
+## The guide, step by step
 
-The [`testbench-guide`](skills/testbench-guide/SKILL.md) skill takes you through eight steps. In each one the agent measures, shows you what it saw, proposes, and waits for your choice. You can skip any step, and stop and continue another day.
+The [`testbench-guide`](skills/testbench-guide/SKILL.md) skill takes you through eight steps. Every step works the same way: the agent measures, shows you what it saw, proposes a few changes, and waits for your choice. It changes nothing in your project without a yes. You can skip any step, or stop and continue another day, because it saves where you are in `.testbench/GUIDE.md`.
 
-1. **What the agent reads.** Which instruction files and skills it loads at each start, which rules are old, and which ones disagree.
-2. **A sealed copy** of your product, with made-up data.
-3. **The fast inner loop.** How long your checks take, what costs most, and proposals to make them faster, measured before and after.
-4. **Skills for how to work:** Matt Pocock's skills and pstack, if you don't have them.
-5. **Aspire,** if you don't have it and your product has several services.
-6. **Random tests** with Bombadil, for as long as you say.
-7. **A senior review** of the code, the database and the connected systems.
-8. **One report** with all of it, and the first fix.
+**Before the first step** the agent looks at your project, tells you in a few lines what it thinks the product is, and asks its questions all at once: which steps you want, how long the random tests may run, if the full review may run, and what it must not touch.
+
+### 1. What the agent reads
+
+An agent reads your instruction files (`AGENTS.md`, `CLAUDE.md` and others) and the names of all its skills before you type a word. Old rules in there cost memory and lead it wrong. `tb context` counts how much it is, and finds paths and commands that no longer exist. The agent then reads the rules itself and looks for the ones that disagree or say the same thing twice.
+
+*You choose* what to remove or correct. *You end up with* a shorter set of rules that is true, and the size before and after.
+
+### 2. A sealed copy that starts
+
+The agent starts your whole product in containers, on networks with no way out. It writes stand-ins for services such as email and payment, and fills the database with made-up data. This comes before all tests, because a test in an open product can send real email.
+
+*You choose* the plan, before anything starts. *You end up with* a copy that starts with one command, and a proof that it can't call out.
+
+### 3. The fast inner loop
+
+An agent should run a check after each small change, so a slow check slows down everything. The agent measures your checks, finds what costs the most time, and proposes ways to make them faster. Then it plants a fault, to see that the faster checks still find it. If nothing is slow, it says so and changes nothing.
+
+*You choose* which proposals to use. *You end up with* one test that runs by its name, and a table with the times.
+
+### 4. Skills for how to work
+
+The agent looks at which skills you already have. If they are missing, it proposes two packages: [Matt Pocock's skills](https://github.com/mattpocock/skills), about how to write the code, and [pstack](https://github.com/cursor/plugins/tree/main/pstack), about how to prove that it works.
+
+*You choose* one, both or none, and if they are for this project or for all of them. *You end up with* an agent that writes a failing test first and checks the real thing.
+
+### 5. Logs that the agent can read
+
+When something breaks, the agent needs the logs from all services. If your product has two services or more, and you don't have [Aspire](https://aspire.dev), the agent proposes it: only the dashboard next to your compose file, or all of Aspire. With one service, `tb logs` is enough.
+
+*You choose* the size, or no. *You end up with* logs that the agent finds itself, so you don't have to copy them.
+
+### 6. Random tests with Bombadil
+
+The agent reads your code and writes rules for what must always be true. Then Bombadil clicks around in the sealed copy for as long as you said, for example two hours. You follow it on a status page, with the faults so far, the load of your computer and the time of the next report.
+
+*You choose* if you only want the list, or a test for each fault too. *You end up with* the faults, each with a picture and the way to it.
+
+### 7. A senior review
+
+Agents read all the code, the database and the connections to other systems. They look for security holes, slow parts, wrong results and lost data. Other agents then try to prove each serious finding wrong. The review changes nothing, but it uses many tokens, so you see the number of files before you say yes.
+
+*You choose* if it runs. *You end up with* a list of findings, each with the place in the code and how sure the reviewers are.
+
+### 8. One report, and the first fix
+
+Everything goes into one HTML file: the bug hunt, the review, the load of the computer and the speed. Each task has a button that copies what an agent needs to correct it. If you skipped the review or the hunt, its page says "Not done". With Matt Pocock's skills, the agent can also put the findings in your issue tracker, after you said yes to the exact list.
+
+*You choose* what to correct first. *You end up with* the report, and the first fix with a test that proves it, if you want it.
 
 ## Random tests find what nobody thought of
 
