@@ -1,0 +1,21 @@
+{
+ "id": "REL-X-3",
+ "title": "No time limit between web and api, and every error is shown to nobody: nothing in the logs says a purchase's mail failed",
+ "lens": "reliability",
+ "severity": "medium",
+ "status": "suspected",
+ "where": [
+  "web/server.mjs:10",
+  "api/server.py:19",
+  "api/server.py:57"
+ ],
+ "summary": "The web proxy calls the api with fetch and no timeout (Node's default waits minutes for headers), and has no limit on the size of the body it collects before it calls. The api's mail call has a 3 s time-out but no retry, and when it fails the error goes only to the browser as a 502 text; nothing is logged, counted or alerted. The api's only error output is the default request lines.",
+ "impact": "A slow api holds browser requests and memory in the proxy for minutes. A mail outage is invisible to the operator: the only trace is a customer who sees 'That did not work' while the order is saved (see REL-A01-1).",
+ "evidence": "Code: web/server.mjs:10 has no signal/timeout; api/server.py:51-52 returns the error text and does not call print or logging. In 'tb logs api' after 300 orders there were only access lines and /health lines, and no line about the mail. Not tried with a slow api or a dead mail service: I may not stop containers, and the fake always answers 200.",
+ "fix": "fetch(..., { signal: AbortSignal.timeout(5000) }) and 504 on time-out; a size limit on the body; in the api log each mail failure with logging.exception and keep a count that a health check can show.",
+ "acceptance": [
+  "An api that sleeps 10 s makes /api/orders answer 504 within 6 s",
+  "A failing mail call writes one error line to the api log"
+ ],
+ "foundBy": "lens-reliability"
+}

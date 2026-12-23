@@ -1,0 +1,19 @@
+{
+ "id": "REL-R2-1",
+ "title": "The Buy button is not disabled while the order is sent, so a double click makes two orders",
+ "lens": "reliability",
+ "severity": "medium",
+ "where": [
+  "web/page.mjs:13",
+  "api/server.py:46"
+ ],
+ "summary": "buy.onclick awaits the POST and does not disable the button or ignore a second click; the api has no idempotency key. Two clicks before the answer (the answer waits for the mail service, up to 3 s, PERF-X-1) make two orders.",
+ "impact": "A customer who double-clicks or clicks again on a slow answer is charged for two cups; this is not the failed-mail case of REL-A01-1 but happens when everything works.",
+ "evidence": "Code: web/page.mjs:13 has no busy flag; each click calls call('/orders', ...) and each POST inserts a row (api/server.py:47-48). Not run live, so as not to make many orders; the mechanism is the same insert that made ids 328 and 329 above from two separate requests.",
+ "fix": "In buy.onclick set buy.disabled = true before the call and false in finally; add an idempotency key per click that the api stores.",
+ "acceptance": [
+  "Two clicks within 100 ms make one order"
+ ],
+ "status": "suspected",
+ "foundBy": "R2"
+}

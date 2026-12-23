@@ -1,0 +1,19 @@
+{
+  "id": "SEC-A01-2",
+  "title": "Every signed-in user sees all orders of all users",
+  "lens": "security",
+  "severity": "high",
+  "status": "confirmed",
+  "where": [
+    "api/server.py:36"
+  ],
+  "summary": "GET /orders runs 'select * from orders order by id' with no filter on the user.",
+  "impact": "Customer A sees the item, price and user name of every other customer's order.",
+  "evidence": "api/server.py:36 runs 'select * from orders order by id' with no user filter and the web proxy does not filter. Live: as 'Bearer token-bob' GET /api/orders -> 200 with 305 orders, user set {'alice'}, bob had none of his own at that time. After bob posted one Cup, the list held 306+ rows including alice's. Nothing earlier in the chain narrows it.",
+  "fix": "In do_GET use 'where user = ?' with self.user().",
+  "acceptance": [
+    "bob's GET /orders does not contain alice's orders"
+  ],
+  "foundBy": "A01",
+  "checkedBy": "C01"
+}

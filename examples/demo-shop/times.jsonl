@@ -1,0 +1,13 @@
+{"label":"check web","seconds":0.5,"code":0,"at":"2026-12-23T13:36:17.774Z"}
+{"label":"check api","seconds":0.7,"code":0,"at":"2026-12-23T13:36:17.940Z"}
+{"label":"check web","seconds":0.5,"code":0,"at":"2026-12-23T13:36:18.547Z"}
+{"label":"check api","seconds":0.7,"code":0,"at":"2026-12-23T13:36:18.760Z"}
+{"label":"check web","seconds":0.5,"code":0,"at":"2026-12-23T13:36:19.368Z"}
+{"label":"check api","seconds":0.8,"code":0,"at":"2026-12-23T13:36:19.624Z"}
+{"label":"check api --test","seconds":0.7,"code":0,"at":"2026-12-23T13:36:20.417Z"}
+{"label":"check api --test","seconds":0.7,"code":0,"at":"2026-12-23T13:36:21.226Z"}
+{"label":"check api --test","seconds":0.7,"code":0,"at":"2026-12-23T13:36:22.005Z"}
+{"label":"up","seconds":6.7,"code":0,"at":"2026-12-23T13:36:28.995Z"}
+{"label":"up","seconds":7.4,"code":0,"at":"2026-12-23T13:37:56.610Z"}
+{"label":"up","seconds":7,"code":0,"at":"2026-12-23T13:39:24.497Z"}
+{"label":"up","seconds":7.2,"code":0,"at":"2026-12-23T13:40:51.359Z"}

@@ -1,0 +1,23 @@
+{
+  "id": "REL-X-1",
+  "title": "One anonymous bad request took the whole site down, and nothing brings it back: no restart policy, no health check on web",
+  "lens": "reliability",
+  "severity": "high",
+  "status": "confirmed",
+  "where": [
+    "compose.yml:10",
+    "compose.yml:21",
+    "web/server.mjs:10",
+    "api/server.py:41"
+  ],
+  "summary": "One POST /api/orders with the body '{bad' (invalid JSON) is enough. The api raises in json.loads and closes the connection with no answer; the web proxy's fetch rejects with 'other side closed', there is no try/catch, and Node 22 exits on the unhandled rejection. compose.yml gives no service a restart policy, and web has no health check, so it stays down. The api stays up and healthy, so compose shows nothing wrong with the api.",
+  "impact": "The user-facing site is dead for everyone from one request that needs no sign-in or token knowledge. Port 18080 refuses connections until a person starts the container again.",
+  "evidence": "Code: web/server.mjs:10 awaits fetch with no try/catch inside an async handler; api/server.py:41 json.loads raises on bad JSON and the connection is closed without an answer. compose.yml has no restart policy and no healthcheck on web. Live (last step, once): GET / before -> 200; POST /api/orders with Authorization 'Bearer token-bob' and body '{bad' -> curl 000 (empty reply); GET / 3 s after -> 000, and again 20 s later -> 000. 'tb logs web' ends with 'TypeError: fetch failed ... SocketError: other side closed ... at async Server.<anonymous> (file:///app/server.mjs:10:18)' and 'Node.js v22.24.0'. Not restarted by anything in that time. A token is needed only in form (any header text works, see SEC-A01-1).",
+  "fix": "web/server.mjs: wrap the body read and fetch in try/catch and answer 502 JSON; set an AbortSignal.timeout on fetch. api: wrap do_POST and answer 400. compose.yml: 'restart: unless-stopped' for api and web and a healthcheck for web.",
+  "acceptance": [
+    "POST /api/orders with body '{bad' returns 400 and GET / still returns 200",
+    "After 'kill 1' in the web container compose starts it again within 10 s"
+  ],
+  "foundBy": "lens-reliability",
+  "checkedBy": "C01"
+}

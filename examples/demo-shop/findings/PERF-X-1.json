@@ -1,0 +1,21 @@
+{
+ "id": "PERF-X-1",
+ "title": "A purchase waits for the mail service before the browser gets an answer, and the page then loads the whole order list again",
+ "lens": "performance",
+ "severity": "medium",
+ "status": "confirmed",
+ "where": [
+  "api/server.py:46",
+  "api/server.py:19",
+  "web/page.mjs:10"
+ ],
+ "summary": "POST /orders saves the order, then calls the mail service inside the request (send_mail, timeout 3 s), and only then answers. The page's buy button then calls GET /orders and redraws every order. ThreadingHTTPServer uses one thread per request, so a slow mail service holds one thread and one user for up to 3 s per click.",
+ "impact": "With a mail service that answers slowly, each click takes up to 3 s (the time-out) and a failure after the time-out also looks like a failed purchase. The list reload grows with the number of orders: 300 orders are 18010 bytes per reload (about 60 bytes per order), so 10 000 orders would be about 600 KB per click.",
+ "evidence": "On the sealed stack with the fake mail service: a POST /api/orders answered in 4 ms (fake answers at once). After 300 orders GET /api/orders returned 18010 bytes in 3-5 ms (empty list: 114 bytes in 3 ms). The 3 s blocking is from the code: api/server.py:19 urlopen(..., timeout=3) runs before self.answer(201). I could not measure a slow mail service because the fake always answers 200 at once and I may not change containers.",
+ "fix": "Save the order, answer 201, and send the mail afterwards (a background thread or an outbox table that a worker sends). Page: ask for one page of orders (limit/offset) instead of all.",
+ "acceptance": [
+  "POST /api/orders answers within 100 ms while the mail service takes 5 s",
+  "After a purchase the page loads at most 20 orders"
+ ],
+ "foundBy": "lens-performance"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "INT-X-2",
+ "title": "The test-user seed is shipped in the production image, resets passwords on each run, and nothing in the project runs tests or checks a deployment",
+ "lens": "integrations",
+ "severity": "low",
+ "status": "suspected",
+ "where": [
+  "api/seed.py:5",
+  "api/Dockerfile:4",
+  "api/migrate.py:3",
+  "compose.yml:3"
+ ],
+ "summary": "api/Dockerfile copies every *.py, so seed.py (users alice and bob, password 'test', 'insert or replace') is inside the same image that a deployment would use; one run of it overwrites the real password of any user with those names. There is no pipeline file (azure-pipelines, GitHub Actions) and no scheduled job in the project, so api/test_prices.py and web/page.test.mjs run only when somebody remembers; the api server has no tests at all (as map.md says). migrate and api are ordered only by compose depends_on.",
+ "impact": "A bad change (or the faults in these findings) reaches the running shop with no check, and a seed run on a real database makes known passwords for alice and bob.",
+ "evidence": "Dockerfile line 4 'COPY *.py ./'. seed.py line 5 'insert or replace into users values (?, ?)'. File list of the project (no CI file found with find). Not run, because it would change the data.",
+ "fix": "Keep seed.py out of the image (.dockerignore or a separate dev image) and make it 'insert or ignore'; add one pipeline that runs both test files and the testbench check on each push.",
+ "acceptance": [
+  "The production api image does not contain seed.py",
+  "A pipeline run on a pull request executes the api and web tests"
+ ],
+ "foundBy": "lens-integrations"
+}

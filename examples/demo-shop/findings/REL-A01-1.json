@@ -1,0 +1,22 @@
+{
+ "id": "REL-A01-1",
+ "title": "A failed mail answers 502 after the order is already saved, so a retry makes a duplicate",
+ "lens": "reliability",
+ "severity": "medium",
+ "status": "suspected",
+ "where": [
+  "api/server.py:47",
+  "api/server.py:49",
+  "api/server.py:52"
+ ],
+ "summary": "The order is committed (line 48) before the mail is sent. If the mail service is slow (3 s timeout) or down, the client gets 502 'did not work' although the order exists. No idempotency key, so the user clicks again and gets two orders. Mail is sent inside the request thread. Only OSError is caught.",
+ "impact": "Customers see 'That did not work' for an order that was placed, and order twice (double charge in a real shop).",
+ "evidence": "Code only. api/server.py:48 commits the order, then send_mail (line 50) runs; OSError (which includes timeouts and HTTPError from urlopen) gives 502 at line 52, and there is no idempotency key, so a retry makes a second row. Nothing earlier in the chain stops it. Not tried: the mail fake always answers 200 on the sealed stack, so a failing mail cannot be shown here.",
+ "fix": "Return 201 once the order is saved and send the mail later (queue or background retry); log mail errors. Add an idempotency key to POST /orders.",
+ "acceptance": [
+  "With the mail service down, POST /orders returns 201 and the order appears once",
+  "Sending the same request with the same key twice makes one order"
+ ],
+ "foundBy": "A01",
+ "checkedBy": "C02"
+}

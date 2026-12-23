@@ -1,0 +1,21 @@
+{
+ "id": "COR-X-1",
+ "title": "The greeting prints \"Welcome, null!\" without a name and silently deletes the characters < and & from names",
+ "lens": "correctness",
+ "severity": "low",
+ "status": "confirmed",
+ "where": [
+  "web/page.mjs:2",
+  "web/page.mjs:5"
+ ],
+ "summary": "greeting() puts query.get('name') in the text; when there is no name it is null, and the page replaces < and & by nothing instead of escaping them (and leaves > and the quote mark as they are).",
+ "impact": "A visitor without ?name= is greeted 'Welcome, null!'. A name such as 'AT&T' or 'Anna<3' is shown as 'ATT' or 'Anna3'. It is not script injection today because the text sits between tags and < cannot start a tag, but one deletion rule is easy to break when the greeting moves into an attribute.",
+ "evidence": "GET /?name=%3Cimg%20src=x%20onerror=alert(1)%3E answered <h1>Welcome, img src=x onerror=alert(1)>!</h1> (no tag). GET /?name=%26lt%3B answered <h1>Welcome, lt;!</h1>. GET / (no name) answered <h1>Welcome, null!</h1>. GET /?name=%C3%85sa answered Welcome, \u00c5sa!. GET /?name=a&name=b answered Welcome, a!.",
+ "fix": "Use a default such as 'there' when the name is missing and escape & < > \" ' as entities (a small escapeHtml function) instead of deleting them.",
+ "acceptance": [
+  "/?name=AT%26T shows AT&T",
+  "/ shows a greeting without the word null",
+  "/?name=%3Cb%3E shows the text <b> and no bold element"
+ ],
+ "foundBy": "lens-correctness"
+}

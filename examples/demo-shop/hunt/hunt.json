@@ -1,0 +1,289 @@
+{
+  "state": "finished",
+  "doing": "Round 4: shop-no-name, small screen",
+  "rounds": 4,
+  "failed": 0,
+  "actions": 4860,
+  "pages": [
+    "/"
+  ],
+  "faults": [
+    {
+      "tests": [
+        "shop",
+        "shop-no-name"
+      ],
+      "rule": "everyOrderInTheListShowsThePriceOfTheButton",
+      "rounds": 4,
+      "phone": false,
+      "page": "/?name=Alice",
+      "steps": [
+        "open the page",
+        "click button \"Buy a cup for 19.99\"",
+        "click button \"Buy a cup for 19.99\""
+      ],
+      "total": 2,
+      "state": 3,
+      "picture": ".testbench/run/hunt/everyOrderInTheListShowsThePriceOfTheButton.jpeg",
+      "first": 1798033060922
+    },
+    {
+      "tests": [
+        "shop-no-name"
+      ],
+      "rule": "noPageShowsNullUndefinedOrNaN",
+      "rounds": 2,
+      "phone": false,
+      "page": "/",
+      "steps": [
+        "open the page"
+      ],
+      "total": 0,
+      "state": 1,
+      "picture": ".testbench/run/hunt/noPageShowsNullUndefinedOrNaN.jpeg",
+      "first": 1798033148409
+    }
+  ],
+  "seconds": 306,
+  "wanted": 300,
+  "code": 1,
+  "at": "2026-12-23T13:41:28.422Z",
+  "nextReport": null,
+  "measure": {
+    "load": 12.1484375,
+    "cores": 16,
+    "where": "of this computer",
+    "disk": {
+      "free": 330559434752,
+      "size": 1995218165760
+    },
+    "stack": {
+      "cpu": 4,
+      "memory": 81606475.776
+    },
+    "cpu": 47
+  },
+  "history": [
+    {
+      "at": 1798032982134,
+      "rounds": 0,
+      "actions": 0,
+      "faults": 0,
+      "load": 17.85498046875,
+      "cpu": 100,
+      "memory": null,
+      "free": 330777079808
+    },
+    {
+      "at": 1798032999204,
+      "rounds": 0,
+      "actions": 0,
+      "faults": 0,
+      "load": 19.04052734375,
+      "cpu": 91,
+      "memory": 278563651.584,
+      "free": 330766761984
+    },
+    {
+      "at": 1798033015704,
+      "rounds": 0,
+      "actions": 0,
+      "faults": 0,
+      "load": 18.73095703125,
+      "cpu": 85,
+      "memory": 291565993.984,
+      "free": 330762354688
+    },
+    {
+      "at": 1798033032381,
+      "rounds": 0,
+      "actions": 0,
+      "faults": 0,
+      "load": 18.06396484375,
+      "cpu": 85,
+      "memory": 302943043.584,
+      "free": 330768302080
+    },
+    {
+      "at": 1798033049462,
+      "rounds": 0,
+      "actions": 0,
+      "faults": 0,
+      "load": 18.779296875,
+      "cpu": 88,
+      "memory": 336665247.744,
+      "free": 330760622080
+    },
+    {
+      "at": 1798033062503,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 19.482421875,
+      "cpu": 83,
+      "memory": 88016420.86400001,
+      "free": 330725965824
+    },
+    {
+      "at": 1798033079591,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 21.00390625,
+      "cpu": 83,
+      "memory": 196059594.752,
+      "free": 330724294656
+    },
+    {
+      "at": 1798033096475,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 20.70751953125,
+      "cpu": 71,
+      "memory": 263151681.536,
+      "free": 330709745664
+    },
+    {
+      "at": 1798033113329,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 18.8251953125,
+      "cpu": 61,
+      "memory": 302987083.776,
+      "free": 330712911872
+    },
+    {
+      "at": 1798033130439,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 17.49560546875,
+      "cpu": 65,
+      "memory": 334412906.496,
+      "free": 330700201984
+    },
+    {
+      "at": 1798033147524,
+      "rounds": 1,
+      "actions": 1211,
+      "faults": 1,
+      "load": 17.29345703125,
+      "cpu": 64,
+      "memory": 331288150.01600003,
+      "free": 330694717440
+    },
+    {
+      "at": 1798033150642,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 17.4296875,
+      "cpu": 60,
+      "memory": 93324312.576,
+      "free": 330653437952
+    },
+    {
+      "at": 1798033167794,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 16.884765625,
+      "cpu": 84,
+      "memory": 225773092.864,
+      "free": 330645430272
+    },
+    {
+      "at": 1798033184392,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 16.158203125,
+      "cpu": 56,
+      "memory": 260408606.72,
+      "free": 330633048064
+    },
+    {
+      "at": 1798033201547,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 16.15380859375,
+      "cpu": 48,
+      "memory": 305927290.88,
+      "free": 330630348800
+    },
+    {
+      "at": 1798033218601,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 15.3212890625,
+      "cpu": 51,
+      "memory": 355556392.96,
+      "free": 330653503488
+    },
+    {
+      "at": 1798033235469,
+      "rounds": 2,
+      "actions": 2574,
+      "faults": 2,
+      "load": 13.595703125,
+      "cpu": 48,
+      "memory": null,
+      "free": 330648666112
+    },
+    {
+      "at": 1798033237480,
+      "rounds": 3,
+      "actions": 4100,
+      "faults": 2,
+      "load": 13.595703125,
+      "cpu": 57,
+      "memory": 90423951.36,
+      "free": 330604969984
+    },
+    {
+      "at": 1798033253990,
+      "rounds": 3,
+      "actions": 4100,
+      "faults": 2,
+      "load": 16.35693359375,
+      "cpu": 77,
+      "memory": 220039479.296,
+      "free": 330598141952
+    },
+    {
+      "at": 1798033271059,
+      "rounds": 3,
+      "actions": 4100,
+      "faults": 2,
+      "load": 14.64013671875,
+      "cpu": 63,
+      "memory": 299248910.336,
+      "free": 330594971648
+    },
+    {
+      "at": 1798033286413,
+      "rounds": 4,
+      "actions": 4860,
+      "faults": 2,
+      "load": 13.119140625,
+      "cpu": 40,
+      "memory": 80715186.176,
+      "free": 330560290816
+    },
+    {
+      "at": 1798033288422,
+      "rounds": 4,
+      "actions": 4860,
+      "faults": 2,
+      "load": 12.1484375,
+      "cpu": 47,
+      "memory": 81606475.776,
+      "free": 330559434752
+    }
+  ],
+  "page": ".testbench/run/hunt/status.html"
+}

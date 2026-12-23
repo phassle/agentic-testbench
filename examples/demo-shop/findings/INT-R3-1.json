@@ -1,0 +1,22 @@
+{
+  "id": "INT-R3-1",
+  "title": "Every purchase made on the page is saved as 'alice' and its thank-you mail goes to alice@example.com, never to the buyer",
+  "lens": "integrations",
+  "severity": "medium",
+  "status": "suspected",
+  "where": [
+    "web/page.mjs:10",
+    "web/page.mjs:13",
+    "api/server.py:17",
+    "api/server.py:50"
+  ],
+  "summary": "The page signs in as alice for every visitor and the Buy button posts the order with that token. The api takes the user name from the token and send_mail builds the address as '<user>@example.com', so each order from the page is stored under alice and its mail is addressed to alice@example.com. The order has no field for the buyer's own name or address.",
+  "impact": "Real customers never get a confirmation; one mailbox receives the mail for all of them; the order list cannot tell customers apart, so nobody can find or refund one customer's order. Fixing SEC-X-1 alone (a login form) would still send to '<name>@example.com', which is not an address the customer owns.",
+  "evidence": "Code: web/page.mjs:10 signs in with name 'alice' and password 'test'; page.mjs:13 posts {item:'Cup',price:19.99} with that token; api/server.py:17 makes to = f\"{user}@example.com\" from the name in the token, and server.py:50 calls it with self.user(). On the stack: GET /api/orders as alice shows every order made with the alice token, and the page makes no other kind. I did not see the mail on the wire: the mail fake is not published and its log is not in 'tb logs api', so the finding stays suspected. Not covered by SEC-X-1 (the shared login) or INT-X-1 (the address is built from the caller's text): this one is what the normal page does.",
+  "fix": "Store a real email address with the user (column in users, set at sign-up) and send to that in send_mail; make the page sign in as the actual customer.",
+  "acceptance": [
+    "An order made by user bob sends the mail to the address stored for bob, not to bob@example.com",
+    "Two customers who buy through the page have different values in orders.user"
+  ],
+  "foundBy": "R3"
+}

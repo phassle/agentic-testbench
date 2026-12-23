@@ -1,0 +1,68 @@
+{
+ "startedAt": "2026-12-23T11:50:38.726Z",
+ "areas": [
+  {
+   "id": "A01",
+   "name": "top folder",
+   "lines": 180,
+   "files": [
+    {
+     "path": "api/Dockerfile",
+     "lines": 6,
+     "hash": "3ecc8ade8b5c1a17638d4c7791898501986664f6"
+    },
+    {
+     "path": "api/migrate.py",
+     "lines": 8,
+     "hash": "cf35fbd09128ee757772d7b0aae80ed4cfe96d54"
+    },
+    {
+     "path": "api/prices.py",
+     "lines": 9,
+     "hash": "c94dadf55d9612703aa5fddcaf29c770ad783e15"
+    },
+    {
+     "path": "api/seed.py",
+     "lines": 8,
+     "hash": "d2a94b42bbe36f75088b0025cbef86715939d250"
+    },
+    {
+     "path": "api/server.py",
+     "lines": 58,
+     "hash": "f364dfea637914a7ca14f7171c9486f56b8aa2e0"
+    },
+    {
+     "path": "api/test_prices.py",
+     "lines": 19,
+     "hash": "3eb3ded1f7f8d0f7eb30ea57ab51f75b4c8bf8b5"
+    },
+    {
+     "path": "compose.yml",
+     "lines": 27,
+     "hash": "15efe604d8a90121d45d125c25db99a91ccf475c"
+    },
+    {
+     "path": "web/Dockerfile",
+     "lines": 5,
+     "hash": "8d99ebed4f9b7187c6f1f081bd66487235524c90"
+    },
+    {
+     "path": "web/page.mjs",
+     "lines": 16,
+     "hash": "0317944a587d245f5c60c4026a82884688331f1a"
+    },
+    {
+     "path": "web/page.test.mjs",
+     "lines": 7,
+     "hash": "feab6b3cad7b3044b6b97ce1a6d774a3926bdc4a"
+    },
+    {
+     "path": "web/server.mjs",
+     "lines": 17,
+     "hash": "c35b9f3459e3dac3a38a6ef42b482e02b4ee3bfd"
+    }
+   ]
+  }
+ ],
+ "finishedAt": "2026-12-23T12:07:06.000Z"
+}

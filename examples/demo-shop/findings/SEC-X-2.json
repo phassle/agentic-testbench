@@ -1,0 +1,21 @@
+{
+ "id": "SEC-X-2",
+ "title": "No limit on the size of a request body, in the web proxy or in the api",
+ "lens": "security",
+ "severity": "medium",
+ "status": "confirmed",
+ "where": [
+  "web/server.mjs:8",
+  "web/server.mjs:9",
+  "api/server.py:41"
+ ],
+ "summary": "The web proxy collects the whole body in memory (for await (const part of req) body.push(part)) for any /api/ path, with no sign-in needed, and the api reads exactly the number in Content-Length and parses it as JSON.",
+ "impact": "One anonymous caller can send a body of hundreds of megabytes, again and again, and the web container (no memory limit, see REL-X-2) or the api runs out of memory.",
+ "evidence": "Checked on the stack. An anonymous POST /api/signin with a valid JSON body of about 2 MB (password of 2,000,000 characters) was read in full and answered 401 'Wrong name or password' in 0.012 s; no 413 anywhere in the chain (web proxy, api). Nothing in compose.yml limits memory. I did not send larger bodies (heavy-load limit), so the memory exhaustion itself is not shown; only the missing limit is. Severity kept medium.",
+ "fix": "In web/server.mjs stop reading after for example 16 KB and answer 413; in api/server.py reject Content-Length above that; set memory limits in compose.yml.",
+ "acceptance": [
+  "A 1 MB POST to /api/signin returns 413 and memory of web stays flat"
+ ],
+ "foundBy": "lens-security",
+ "checkedBy": "C02"
+}

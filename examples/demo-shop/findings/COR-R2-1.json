@@ -1,0 +1,21 @@
+{
+  "id": "COR-R2-1",
+  "title": "The client sets the price and the server accepts 0, fractions of a cent and text: free orders are possible",
+  "lens": "correctness",
+  "severity": "high",
+  "where": [
+    "api/server.py:47",
+    "api/prices.py:3"
+  ],
+  "summary": "The page sends item and price in the request body, and do_POST stores to_cents(data['price']) without any price list or check. A price that rounds to 0 (0.004), or the text \"0\" (Python repeats the string 100 times and int() reads it as 0), is saved as a 0-cent order and the order mail is sent.",
+  "impact": "Anyone who can send a request (SEC-A01-1: no password needed) can buy any item for 0 or for any price they choose; the shop's takings are decided by the buyer. COR-A01-1 only names negative prices and the 1998 rounding.",
+  "evidence": "On the sealed stack, as bob: POST /api/orders {\"item\":\"Cup\",\"price\":0.004} answered 201 {\"ok\": true}, and {\"item\":\"Gold\",\"price\":\"0\"} answered 201. GET /api/orders then showed both orders with cents: 0. api/server.py:47 passes data['price'] straight to to_cents (api/prices.py:3). There is no table of items or prices (api/migrate.py:5 has only user, item, cents), and web/server.mjs passes the body unchanged. A second reviewer looked for a price list or a check, found none, and repeated the first order as alice.",
+  "fix": "Keep a server-side price list (item -> cents) and ignore the client's price; or in do_POST accept only integer cents > 0 from a known item, otherwise answer 400.",
+  "acceptance": [
+    "POST /orders with price 0.004 or \"0\" returns 400",
+    "POST /orders with item Cup stores the server's price whatever the body says"
+  ],
+  "foundBy": "R2",
+  "status": "confirmed",
+  "checkedBy": "C03"
+}

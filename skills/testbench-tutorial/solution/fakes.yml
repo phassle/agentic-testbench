@@ -1,0 +1,11 @@
+# Fakes for the outside services. Name this file last in "composeFiles" in testbench.json.
+
+services:
+  api:
+    environment:
+      MAIL_URL: http://fake-outside:8080/mail
+  fake-outside:
+    image: node:22-alpine
+    command: ["node", "/fake/fake-outside.mjs"]
+    volumes:
+      - ${TB_FAKES_DIR:?set by the testbench}:/fake:ro

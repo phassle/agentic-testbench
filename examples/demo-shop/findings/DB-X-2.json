@@ -1,0 +1,22 @@
+{
+ "id": "DB-X-2",
+ "title": "The schema has no constraints, no creation time and no migration history; passwords are stored as plain text",
+ "lens": "database",
+ "severity": "medium",
+ "status": "confirmed",
+ "where": [
+  "api/migrate.py:4",
+  "api/migrate.py:5",
+  "api/seed.py:5"
+ ],
+ "summary": "Tables are made with 'create table if not exists', so a later change to a column is never applied to an existing database, and there is no table that records which version the database has. No column is NOT NULL: an order may have no item or user. There is no created_at on orders, so no order can be sorted or audited by time. users.password holds the password as written (seed.py inserts 'test').",
+ "impact": "The next schema change (a new column, an index) will silently not run on existing data. A leak of the data file exposes every password. Orders cannot be shown by date or reported by month.",
+ "evidence": "migrate.py line 4-5 is the only schema code (read from start to end). Both statements are 'create table if not exists'. seed.py:5 inserts the password text itself; the sign-in query compares password = ? directly. Prices are integer cents, which does not lose precision by itself (the loss is in to_cents, see COR-A01-1).",
+ "fix": "Add a schema_version table and numbered migration steps; add NOT NULL, created_at default current_timestamp; store a salted hash (hashlib.scrypt) in users.password.",
+ "acceptance": [
+  "Starting migrate.py on a database made by the old version adds the new column",
+  "Inserting an order without item is refused by the database",
+  "users.password does not contain the password text"
+ ],
+ "foundBy": "lens-database"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "INT-X-1",
+ "title": "The mail address and text are made from what the caller typed, and the mail call has no sign of who sent it; a stopped mail service is noticed by nobody",
+ "lens": "integrations",
+ "severity": "medium",
+ "status": "suspected",
+ "where": [
+  "api/server.py:16",
+  "api/server.py:17",
+  "api/server.py:50",
+  "compose.yml:9"
+ ],
+ "summary": "send_mail builds the 'to' address as f\"{user}@example.com\" where user is the text after 'token-' in the Authorization header (any text, see SEC-A01-1), and the mail text contains the item the caller typed, unchecked. The call has no key or signature, no idempotency key, and no outbox: a failure means the mail is simply lost. When MAIL_URL is not set, compose.yml silently uses https://mail.example.com/send.",
+ "impact": "Anyone can make the shop send mail with text of their choice to any local part at example.com (a name like 'a%0a...' or a very long item text goes unchecked); a real mail service that accepts this would send phishing text under the shop's name. When the mail service stops, no order mail goes out and no one is told.",
+ "evidence": "Code, lines 16-19 and 50. On the sealed stack the fake mail service (GET /__calls) records the calls, but I could not read it after the web proxy went down (the api is not published, and the web container exited, see REL-X-1), so the content of the mail for a made-up token was not seen on the wire. Therefore suspected.",
+ "fix": "Take the recipient from the users table (add an email column), validate it, send the item text as plain text with a length limit; keep orders.mail_sent and retry unsent ones; set MAIL_URL as required (os.environ[...] already fails if absent; remove the default in compose.yml).",
+ "acceptance": [
+  "An order by a user with no email row sends no mail and is marked mail_sent = 0",
+  "The mail call carries an Idempotency-Key header equal to the order id"
+ ],
+ "foundBy": "lens-integrations"
+}

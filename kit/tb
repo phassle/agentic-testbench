@@ -1,0 +1,19 @@
+#!/bin/sh
+# Starts tb.mjs. Docker is the only thing this computer must have: without Node 20 or later, the tool runs in a container.
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(dirname "$here")
+if [ -z "$TB_IN_DOCKER" ] && command -v node >/dev/null 2>&1 &&
+  node -e 'process.exit(+process.versions.node.split(".")[0] >= 20 ? 0 : 1)' 2>/dev/null; then
+  exec node "$here/tb.mjs" "$@"
+fi
+command -v docker >/dev/null 2>&1 || { echo "Docker is not installed." >&2; exit 2; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it, then try again." >&2; exit 2; }
+docker build -q -t agentic-testbench-tool - >/dev/null <<'D' || { echo "Could not build the tool image." >&2; exit 2; }
+FROM docker:29-cli
+RUN apk add --no-cache nodejs git
+D
+if [ "$(uname)" = Linux ]; then net="--network host"; host=localhost
+else net="--add-host host.docker.internal:host-gateway"; host=host.docker.internal; fi
+# The project has the same path in the container, so that Docker finds the folders that the tool names.
+exec docker run --rm $net -e TB_HOST=$host -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+  -v "${TB_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock" -v "$root:$root" -w "$root" --entrypoint node agentic-testbench-tool "$here/tb.mjs" "$@"

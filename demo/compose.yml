@@ -1,0 +1,26 @@
+# A small shop in two languages. It has faults on purpose: it is for the tutorial, not an example of good code.
+services:
+  migrate:
+    build: ./api
+    command: ["python", "migrate.py"]
+    volumes: [data:/data]
+  api:
+    build: ./api
+    environment:
+      MAIL_URL: ${MAIL_URL:-https://mail.example.com/send}
+    volumes: [data:/data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+      retries: 15
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8000
+    ports: ["18080:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+volumes:
+  data:

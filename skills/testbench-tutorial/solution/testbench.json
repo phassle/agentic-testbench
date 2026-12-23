@@ -1,0 +1,47 @@
+{
+  "name": "small-shop",
+  "approved": true,
+  "composeFiles": ["compose.yml", ".testbench/fakes/fakes.yml"],
+  "ready": [
+    { "name": "web", "url": "http://localhost:18080/?name=Alice", "contains": "Welcome, Alice" },
+    { "name": "api through web", "url": "http://localhost:18080/api/health", "contains": "ok" }
+  ],
+  "seed": [{ "service": "api", "command": "python seed.py" }],
+  "signIn": {
+    "url": "http://localhost:18080/api/signin",
+    "method": "POST",
+    "body": { "name": "alice", "password": "test" },
+    "contains": "token-alice"
+  },
+  "checks": [
+    {
+      "name": "api",
+      "paths": ["api/**"],
+      "image": "python:3.13-alpine",
+      "dir": "api",
+      "command": "python -m unittest",
+      "testCommand": "python -m unittest -k \"$TB_TEST\"",
+      "environment": { "PYTHONDONTWRITEBYTECODE": "1" },
+      "plant": { "file": "api/prices.py", "find": "max(0, cents", "replace": "min(0, cents" }
+    },
+    {
+      "name": "web",
+      "paths": ["web/**"],
+      "image": "node:22-alpine",
+      "dir": "web",
+      "command": "node --test",
+      "testCommand": "node --test --test-name-pattern \"$TB_TEST\"",
+      "plant": { "file": "web/page.mjs", "find": "toFixed(2)", "replace": "toFixed(1)" }
+    }
+  ],
+  "random": [
+    {
+      "name": "shop",
+      "url": "http://localhost:18080/?name=Alice",
+      "rules": ".testbench/random/shop.ts",
+      "seconds": 15,
+      "plant": { "file": "web/page.mjs", "find": "toFixed(2)", "replace": "toFixed(1)" }
+    }
+  ],
+  "ignore": ["**/*.md", "compose.yml", ".gitignore", ".testbench", ".claude", ".agents", "skills-lock.json"]
+}

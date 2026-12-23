@@ -1,0 +1,21 @@
+{
+  "id": "SEC-R3-1",
+  "title": "Both containers run as root with a writable file system and no hardening",
+  "lens": "security",
+  "severity": "low",
+  "status": "suspected",
+  "where": [
+    "api/Dockerfile:1",
+    "web/Dockerfile:1",
+    "compose.yml:7"
+  ],
+  "summary": "Neither Dockerfile has a USER line, so python and node run as root in their containers; compose.yml sets no read_only, cap_drop or no-new-privileges. The api process holds the data volume read-write and parses requests from anonymous callers.",
+  "impact": "Any later code-execution bug (the api trusts every header and body, see SEC-A01-1 and SEC-X-2) would run as root with write access to the only copy of the data, and the web container would have the same rights in its own file system. Today nothing is known to execute caller input, so this makes a future fault worse rather than being one now.",
+  "evidence": "By files: api/Dockerfile has FROM, ENV, WORKDIR, COPY, CMD (lines 1-5) and no USER; web/Dockerfile lines 1-4 likewise; the official python and node alpine images run as root unless USER is set. compose.yml lines 1-25 have no user:, read_only: or cap_drop: for any service. I did not open a shell in the containers, so this is the image default, not measured.",
+  "fix": "Add a non-root user in both Dockerfiles (node image has 'node'; for the api create one and chown /data) and set read_only: true, cap_drop: [ALL] and security_opt no-new-privileges in compose.yml.",
+  "acceptance": [
+    "'id -u' in the api and web containers is not 0",
+    "The api can still write /data/shop.db and the web container still starts with read_only: true"
+  ],
+  "foundBy": "R3"
+}

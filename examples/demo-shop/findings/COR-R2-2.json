@@ -1,0 +1,22 @@
+{
+ "id": "COR-R2-2",
+ "title": "573 of the 9,999 prices from 0.01 to 99.99 are stored wrong, and the tests are green because they check only values that work",
+ "lens": "correctness",
+ "severity": "medium",
+ "where": [
+  "api/prices.py:3",
+  "api/prices.py:6",
+  "api/test_prices.py:8",
+  "web/page.test.mjs:5"
+ ],
+ "summary": "to_cents loses a cent for about 5.7% of all two-decimal prices, not only 19.99. The tests use 10.50 (exact in binary) and with_discount, which the server never calls (map.md; api/server.py imports only to_cents). web/page.test.mjs tests money() and greeting() but not page(), the script it writes, or the escaping.",
+ "impact": "A shop with any other price list loses a cent on many items and the green test run says it is fine. Nothing tests the server, sign-in, or the page script; the one real fault was missed by the only test (COR-A01-1).",
+ "evidence": "Run of api/prices.py's to_cents for every c in 1..9999 with c/100: 573 results differ from c, first ones 0.29 -> 28, 0.57 -> 56, 1.15 -> 114, 1.16 -> 115, 2.01 -> 200. Other inputs: to_cents('0') -> 0, to_cents(True) -> 100. api/test_prices.py:8 asserts only 10.50 -> 1050; lines 11 and 14 test with_discount, unused by the server. web/page.test.mjs has 2 tests, 0 on page().",
+ "fix": "Fix to_cents (round(Decimal(str(price))*100)) and add a test that loops over every price 0.01..99.99; test do_POST and page() output (escaping, the buy script).",
+ "acceptance": [
+  "A test checks to_cents(c/100) == c for c in 1..9999",
+  "A test posts an order to the server and reads the cents back"
+ ],
+ "status": "confirmed",
+ "foundBy": "R2"
+}

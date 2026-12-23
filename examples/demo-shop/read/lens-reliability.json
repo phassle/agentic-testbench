@@ -1,0 +1,1 @@
+{"reviewer": "lens-reliability", "files": ["compose.yml", "web/Dockerfile", "web/page.mjs", "web/server.mjs", "api/Dockerfile", "api/migrate.py", "api/prices.py", "api/seed.py", "api/server.py"], "lenses": ["reliability"]}

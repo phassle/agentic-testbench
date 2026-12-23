@@ -1,0 +1,149 @@
+{
+  "headline": "Anyone can act as any user, and one odd request closes the whole shop",
+  "quietRounds": 1,
+  "tasks": [
+    {
+      "title": "Make sign-in real and show each user only their own orders",
+      "why": "Today a made-up token such as 'token-anyname' is accepted as that user, with no password. Any visitor can read every customer's orders and place orders as another person. The page also signs every visitor in as the same test user.",
+      "size": "Medium",
+      "findings": [
+        "SEC-A01-1",
+        "SEC-A01-2",
+        "SEC-X-1"
+      ]
+    },
+    {
+      "title": "Keep the web site up when a request is odd",
+      "why": "One request with no sign-in (a HEAD request, bad JSON, or an address that cannot be read) ends the web process. Nothing starts it again, so the shop stays closed until a person notices. This also needs a time limit towards the api and a size limit for request bodies.",
+      "size": "Small",
+      "findings": [
+        "REL-X-1",
+        "REL-R3-1",
+        "REL-R4-1",
+        "REL-X-3",
+        "SEC-X-2"
+      ]
+    },
+    {
+      "title": "Let the server set the price and check every order",
+      "why": "The buyer's own price is stored. A price of 0, 0.004 or a negative number is accepted, and 19.99 is stored as 19.98. The shop loses money and the order totals are wrong. The tests pass because they only test prices that work.",
+      "size": "Medium",
+      "findings": [
+        "COR-R2-1",
+        "COR-A01-1",
+        "COR-R2-2"
+      ]
+    },
+    {
+      "title": "Send the order mail after the order is saved, to the real buyer, without blocking",
+      "why": "The buyer waits for the mail service (up to 3 seconds) before the page answers. If the mail fails the buyer sees an error although the order is saved, and a second try makes a second order. The mail goes to the sign-in name plus a fixed domain, not to the buyer.",
+      "size": "Medium",
+      "findings": [
+        "PERF-X-1",
+        "REL-A01-1",
+        "INT-X-1",
+        "INT-R3-1"
+      ]
+    },
+    {
+      "title": "Stop a double click from making two orders",
+      "why": "The Buy button stays active while the order is sent, and the api cannot tell a repeat from a new order. A customer who clicks twice pays twice.",
+      "size": "Small",
+      "findings": [
+        "REL-R2-1"
+      ]
+    },
+    {
+      "title": "Page the order list and index the orders table",
+      "why": "The list returns every order in one answer and the page draws all of them. It is fast with 300 orders and will slow down as orders grow.",
+      "size": "Small",
+      "findings": [
+        "PERF-A01-1",
+        "DB-X-1"
+      ]
+    },
+    {
+      "title": "Hash passwords and add keys, limits and a creation time to the database",
+      "why": "Passwords are stored as plain text, so a copy of the file gives away every password. Orders have no time, no link to a user and no limits, so wrong rows are accepted and cannot be sorted by date.",
+      "size": "Medium",
+      "findings": [
+        "DB-X-2"
+      ]
+    },
+    {
+      "title": "Back up the database volume and set memory and disk limits",
+      "why": "All orders and users are one file on one volume. If the volume is lost or full, the shop loses its data.",
+      "size": "Small",
+      "findings": [
+        "REL-X-2"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "name": "Sign-in and tokens",
+      "verdict": "Not usable for real customers. The token is the text 'token-' plus the name and is never looked up, and the password is only checked at sign-in. The sign-in query itself is safe from SQL injection.",
+      "keep": "The parameterised sign-in query."
+    },
+    {
+      "name": "Orders api",
+      "verdict": "Works for the normal path, but shows all users' orders to everyone, accepts any price, and has no error handling: bad input closes the connection with no answer.",
+      "keep": "The order is saved before the mail is sent, so a mail problem does not lose the order."
+    },
+    {
+      "name": "Prices",
+      "verdict": "Loses a cent on about 6 in 100 prices and accepts negative or zero prices. The discount function is correct but the server never uses it.",
+      "keep": "Money kept in whole cents, not decimals."
+    },
+    {
+      "name": "Web page",
+      "verdict": "Small and safe against script injection: names and items are shown as text. It has a sign-in with a fixed name and password inside it, and it does nothing visible when the api is slow or down.",
+      "keep": "Showing text with textContent, and removing angle brackets from the greeting."
+    },
+    {
+      "name": "Web proxy",
+      "verdict": "Weak. It has no error handling, no time limit and no size limit, and three different odd requests end the process. Paths cannot escape /api.",
+      "keep": "The simple pass-through design and the path handling."
+    },
+    {
+      "name": "Database",
+      "verdict": "Fine for a demo, thin for a shop: no keys, no limits, no times, no history of changes, plain-text passwords. Parallel writes worked in a small test.",
+      "keep": "SQLite with one insert and one commit per write."
+    },
+    {
+      "name": "Order mail",
+      "verdict": "Called inside the order request, addressed from the user name, and never logged when it fails. The mail service is the only outside system.",
+      "keep": "The 3 second time limit on the mail call."
+    },
+    {
+      "name": "Deployment (compose and images)",
+      "verdict": "Starts cleanly and waits for the database set-up. No restart policy, no health check on web, no backup, containers run as root, and the test-user seed is in the image.",
+      "keep": "The health check on the api and the ordered start."
+    },
+    {
+      "name": "Tests",
+      "verdict": "Few and they check only values that already work, so the price fault passes. Nothing tests the server, sign-in or the page script.",
+      "keep": "Running the tests with the built-in tools of each language."
+    }
+  ],
+  "decisions": [
+    "Where should the item prices come from? Option A: a small price table in the database (recommended, simplest and safe). Option B: a separate catalogue service later. Either way the client must not send the price.",
+    "How should sign-in work? Option A: random session tokens saved in the database (recommended for this size). Option B: signed tokens (JWT) with an expiry. The page also needs a real sign-in form instead of the fixed user.",
+    "Should the shop send the order mail at all, and to whom? Today it goes to the sign-in name plus a fixed domain. Decide where the buyer's email address is stored before the mail task is done."
+  ],
+  "strengths": [
+    "No SQL injection: both database queries use placeholders, and a quote in the sign-in name only gave a plain 401.",
+    "No script injection on the page: names and items are shown as text, and the greeting only appears between heading tags. Several made-up names were tried.",
+    "Paths such as /api/../health and encoded dots did not escape /api. The proxy normalises them.",
+    "The order is committed before the mail call, so a failing mail service cannot lose an order.",
+    "Twenty orders posted at the same time all succeeded, and the database set-up can run twice without harm."
+  ],
+  "notCovered": [
+    "Mail failing or slow: the fake mail service always answers fine, so the double-order after a failed mail and the slow-mail wait were read from the code and not seen happen.",
+    "A real memory or disk problem from a very large request or many orders: only 2 MB bodies and about 330 orders were tried, because heavy load was not allowed.",
+    "Running as root and the lack of backups were read from the files only; no shell was opened in the containers.",
+    "A restart of the api or a slow api was not tried, because the containers could not be stopped during the review.",
+    "Browsers other than a plain HTTP client were not used, so the page script's behaviour on a slow connection was read, not seen.",
+    "Not every medium finding had a second reviewer: five were checked, and one of them was rejected. All critical and high findings were checked."
+  ]
+}

@@ -1,0 +1,229 @@
+# agentic-testbench
+
+> **This is a proof of concept.** It shows an idea that works on small sample projects, on one Mac with Docker Desktop. It has not been through a large real project yet, and commands and files can still change. Read what the agent proposes before you say yes, and try it on a branch first.
+
+Coding agents are quick to say "fixed, all tests pass". This repo gives them somewhere to prove it: a closed copy of your product in Docker, on your own computer, where a program clicks around at random and checks your rules after every click.
+
+![You ask an agent to run Bombadil on your code for 2 hours. It writes rules, hunts, lists two faults with pictures, and makes a test of each](docs/img/hunt.gif)
+
+*The [demo shop](demo), where all unit tests were green. The output is from a real hunt that we stopped after 25 minutes, because both faults turned up in the first four. Some lines are left out.*
+
+Any language works. Your computer only needs Docker.
+
+## Start
+
+Open your project in your coding agent (Claude Code, Codex, Copilot or another one) and paste one of these:
+
+| You want | Paste this |
+|---|---|
+| To be guided through all of it | `Read https://github.com/phassle/agentic-testbench and guide me through everything, step by step.` |
+| To find faults while you do something else | `Read https://github.com/phassle/agentic-testbench. Run Bombadil on my codebase for 2 hours and find stuff.` |
+| The same, and tests of what it finds | `Read https://github.com/phassle/agentic-testbench. Run Bombadil on my codebase for 2 hours, find stuff, and make tests of it.` |
+| A testbench for your project | `Read https://github.com/phassle/agentic-testbench and set up a testbench in this project.` |
+| A full review with a report | `Read https://github.com/phassle/agentic-testbench and do a full review of this project.` |
+| To learn it first, with the demo shop | `Read https://github.com/phassle/agentic-testbench and give me the tutorial.` |
+
+The agent shows you a one-page plan and waits for your yes.
+
+### What the guide does
+
+The [`testbench-guide`](skills/testbench-guide/SKILL.md) skill takes you through eight steps. In each one the agent measures, shows you what it saw, proposes, and waits for your choice. You can skip any step, and stop and continue another day.
+
+1. **What the agent reads.** Which instruction files and skills it loads at each start, which rules are old, and which ones disagree.
+2. **A sealed copy** of your product, with made-up data.
+3. **The fast inner loop.** How long your checks take, what costs most, and proposals to make them faster, measured before and after.
+4. **Skills for how to work:** Matt Pocock's skills and pstack, if you don't have them.
+5. **Aspire,** if you don't have it and your product has several services.
+6. **Random tests** with Bombadil, for as long as you say.
+7. **A senior review** of the code, the database and the connected systems.
+8. **One report** with all of it, and the first fix.
+
+## Random tests find what nobody thought of
+
+A normal test checks the case you had in mind when you wrote it. The demo shop has a test for 10.50, which works, so nobody noticed that 19.99 loses a cent.
+
+A random test needs no cases. You write down what must always be true, and [Bombadil](https://github.com/antithesishq/bombadil), an open source tool from Antithesis, clicks, types, reloads and goes back until it isn't. This is the whole rule that found the price fault:
+
+```ts
+export const theOrderCostsWhatTheButtonSays = always(() =>
+  orders.current.every((order) => order === `Cup ${price.current} EUR`));
+```
+
+```console
+$ .testbench/tb check --all
+PASS  web  0.5 s
+PASS  api  0.7 s
+
+$ .testbench/tb random
+FAIL  shop  1 rule broke  (353 actions on 1 page, 16 s)
+
+  Rule    theOrderCostsWhatTheButtonSays
+  Page    /?name=Alice
+  Steps   open the page  >  click button "Buy a cup for 19.99"  >  click button "Buy a cup for 19.99"
+
+  Picture .testbench/run/random/shop/fault.jpeg
+```
+
+You also get four rules for free: no uncaught error, no unhandled rejection, nothing in the browser's error log, and no page that answers 400 or more.
+
+The browser runs inside the sealed stack, so a wild click can't send an email or buy anything. Each run is different. A pass means this run found nothing, which is why you run it after every change and let it go for longer at night.
+
+## Let it hunt for two hours
+
+`tb hunt --for 2h` is the long version. It runs round after round, each from fresh test data, on a large and a small screen. A fault shows as soon as it turns up, and the same fault counts once. At the end you have a list with a picture and the shortest way to each fault.
+
+You can follow it while it runs. A status page shows the faults so far with pictures, the load, CPU and free disk of your computer, and when the next report comes. The agent asks where you want it: as a file on your computer that updates every minute, or as an artifact that you can open on your phone. The artifact leaves your computer, and it shows pictures of your product and its faults, so keep it private.
+
+Before the hunt, the agent reads your code and writes the rules: a price is the same in two places, a reload loses nothing, no page says `null`. The hunt can only find what a rule can see.
+
+Then you choose what happens with the list. The [`testbench-hunt`](skills/testbench-hunt/SKILL.md) skill can stop there. Or it writes a test for each fault, next to your other tests, so `tb check` and your CI run it from then on. Until somebody corrects the fault, the test is marked as known, and it tells you when the fault is gone.
+
+## From a fault to a proved fix
+
+![A random test finds a wrong price that all unit tests missed. The task is copied from the report to an agent, which writes a failing test, corrects the code and runs the whole chain again](docs/img/loop.gif)
+
+*The price fault, from the report to a proved fix. Real output, shortened.*
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/fix-loop-dark.svg">
+  <img src="docs/img/fix-loop-light.svg" alt="A fault becomes a task. The agent writes a failing test, corrects the code and adds a rule. tb verify runs everything again. If a rule breaks, the agent goes back to the test. If all pass, you see the product before and after.">
+</picture>
+
+Each task in the report has a button that copies what an agent needs: what is wrong, how somebody saw it, a suggested change and how to know when it is done. Paste it into your agent. The [`testbench-fix`](skills/testbench-fix/SKILL.md) skill takes it from there.
+
+It works best together with two packages that other people made. They are not included here, so install both, each as a whole:
+
+| Package | What it adds | Install in Claude Code |
+|---|---|---|
+| [Matt Pocock's skills](https://github.com/mattpocock/skills) | How to write the code. The agent writes a failing test first and takes one small step at a time (`tdd`), finds the cause of hard bugs (`diagnosing-bugs`), and reviews its own work (`code-review`). | `claude plugin install mattpocock-skills@claude-plugins-official` |
+| [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan | How to prove it. "It compiles" and "I did it" are not evidence, so the agent checks the real thing (`principle-prove-it-works`) and builds a scripted way to drive your app (`create-verification-skill`). | `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins` |
+
+Both READMEs have the commands for other agents.
+
+With Matt Pocock's skills installed, the agent also asks if you want the findings in your issue tracker (GitHub, GitLab, Linear or plain files). It shows you the exact list first, looks for issues that already exist, and keeps open security holes out of a public tracker.
+
+`tb verify` starts from nothing: it builds the product, checks the seal, puts in the test data, and runs all checks and random tests. Use the same command in CI. The [reference](skills/testbench-setup/REFERENCE.md#run-it-automatically) has a GitHub Actions file to start from.
+
+## The fast inner loop
+
+The hunt is the slow part, and it runs without you. While an agent writes code, it needs an answer after every small step:
+
+| When | Command | In the demo shop |
+|---|---|---|
+| After each small step | `tb check <file> --test <name>` runs one test | 0.4 to 0.7 s |
+| When a step is finished | `tb check` runs the checks that the change needs | 1 to 2 s |
+| When the change is finished | `tb verify` runs everything from an empty start | 29 s |
+
+The shop is tiny, so your times will be longer. The idea stays the same: one test in seconds, everything at the end. A check needs no running stack unless its tests use the database, and it prints only what failed, so the output doesn't fill up the agent's memory. `tb time <label> -- <command>` measures a command, so you can see if a change made the loop faster.
+
+## See inside with Aspire
+
+A test tells you that something broke. To see why, you need logs from several services at once, and that is what [Aspire](https://aspire.dev) is good at. It is a free, open source tool from Microsoft that starts all parts of a product on your computer and collects what they say. It isn't included here and you don't need it, but the two fit well together.
+
+- **Your agent can read the logs itself.** Aspire has an [MCP server](https://aspire.dev/get-started/aspire-mcp-server/). The agent asks for the logs of one service, or for everything that belongs to one failed request, and you don't have to copy text from a terminal. The same data is there as commands, such as `aspire otel logs` and `aspire otel traces`.
+- **You can follow one request through all services.** A trace shows each call and how long it took, so you see which service was slow or failed.
+- **You get metrics for each service.** The dashboard draws charts of what a service measures, such as request times and errors, next to the logs. Metrics are only in the dashboard; the MCP server doesn't have them.
+- **It can restart one service.** The agent changes the API and restarts only that, not the whole product.
+- **You can keep your compose file.** The [dashboard runs on its own](https://aspire.dev/dashboard/standalone/) too, for any language that can send OpenTelemetry. You then get logs, traces and metrics, but no container output and no restart button.
+
+Traces and metrics only show up for services that send [OpenTelemetry](https://opentelemetry.io/docs/languages/). For the CPU and memory of a container that doesn't, use `docker stats`.
+
+Aspire doesn't seal anything. Look for the cause there, with test data and fake services, and run the random tests here. We have not tried to run Aspire inside the sealed stack.
+
+Read more in the Aspire documentation:
+
+- [Use AI coding agents with Aspire](https://aspire.dev/get-started/ai-coding-agents/): how to set it up for your agent
+- [The Aspire MCP server](https://aspire.dev/get-started/aspire-mcp-server/): which tools the agent gets, and what it can't see
+- [Debug a failed request with an agent](https://aspire.dev/dashboard/ai-coding-agents/): an example from start to finish
+- [The dashboard on its own](https://aspire.dev/dashboard/standalone/): next to a compose file, without the rest of Aspire
+
+## How the testbench is built
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/steps-dark.svg">
+  <img src="docs/img/steps-light.svg" alt="Six steps: look, start, seal, test data, fast check, random test">
+</picture>
+
+Every step ends with a command that proves it, so another agent can continue where the first one stopped. You get one folder, `.testbench/`, and one command:
+
+| Command | What it does |
+|---|---|
+| `tb context` | shows what an agent reads before it starts, and what is broken in it |
+| `tb up` | starts everything and waits until it answers |
+| `tb sealed` | proves that no container can call out |
+| `tb seed` | puts in made-up data and signs in as a test user |
+| `tb check` | runs the checks that your change needs |
+| `tb random` | clicks at random and checks your rules |
+| `tb hunt` | does that for hours, and lists each different fault once |
+| `tb prove` | plants a fault for every check and random test, and sees if they find it |
+| `tb verify` | does all of it from an empty start |
+| `tb review` | keeps track of a full review and makes the report |
+| `tb status` | shows which steps are proved |
+
+`tb prove` is there because a test that can't fail looks exactly like a test that passes. It plants the fault in a copy, so your code stays as it is.
+
+## The seal: no real email, no real payment
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/seal-dark.svg">
+  <img src="docs/img/seal-light.svg" alt="Your browser reaches web through a small door. The random test, web, api, the database and a stand-in for the mail service are on sealed networks. The way from api to the internet is blocked.">
+</picture>
+
+Your compose files don't change. The tool reads them and puts every container on Docker networks with no way out. It uses its own names and volumes, so it leaves your normal containers and their data alone.
+
+Two things are outside the seal. Your own browser can still load scripts from the internet when you open a page. And a service that can write to a folder on your computer still can; the tool lists those folders.
+
+## The full review
+
+![The example report with its five pages: the start, the bug hunt with pictures, the code review with a task that is copied for an agent, the load of the computer during the hunt, and the speed of the checks](docs/img/report.gif)
+
+For a codebase that nobody has gone through properly, ask for the full review. One agent per area reads every file. Then others follow one question each through the whole product, such as security, performance, the database or money. New agents try to prove each serious finding wrong, and the round starts again until nothing new turns up.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/review-dark.svg">
+  <img src="docs/img/review-light.svg" alt="Divide the code, read every file, look across, doubt each serious finding, and repeat while something new turns up. Then the report.">
+</picture>
+
+The review doesn't touch your code. The tool shows files that nobody read, findings that nobody checked, and whether the code changed since the start. It can't prove that a reviewer really read a file; for that you have only their word.
+
+You get one HTML file. Keep it to yourself, because it can name open security holes. A review of a large codebase uses a lot of tokens, and the agent tells you how many areas there are before it starts.
+
+- [An example report](examples/demo-shop/report.html) of the demo shop. It has five pages: the start, the bug hunt, the code review with 25 findings, the resources that the hunt used, and how fast the checks are. Download it and open it in a browser.
+- [The template](kit/report.html), and [what each part must say](skills/testbench-review/REPORT.md).
+- [The prompts](skills/testbench-review/PROMPTS.md) for each agent.
+
+## Install by hand
+
+```sh
+git clone https://github.com/phassle/agentic-testbench
+agentic-testbench/install.sh <your-project>
+```
+
+This writes only to that project: `.testbench/` and five folders in `.claude/skills/`. If your agent reads another folder, add `--skills-dir .agents/skills`. To remove it, run `.testbench/tb down --data` and delete those folders.
+
+## Limits
+
+- The product must run in Linux containers. If you have no compose file, the agent can write one.
+- The build step has internet, because it downloads packages.
+- The first random test builds an image with a browser, about 1 GB. That took a minute here.
+- Random tests need web pages. For a product with only an API, you have the checks and the review.
+- Nobody has run it on Linux or Windows yet, or let a hunt go on for more than 25 minutes. The GitHub Actions file is only an example.
+
+## A Windows program? Use clicktest-framework
+
+Parts that need Windows, such as .NET Framework, don't run in Linux containers. Does only a part of your product need it? Use this repo for the rest, and clicktest-framework for the Windows program.
+
+With [clicktest-framework](https://github.com/phassle/clicktest-framework), an agent starts a Windows desktop program, clicks in its real window and sees what happened. It needs a Windows machine, your own or one you reach over SSH. Start with [its tutorial](https://github.com/phassle/clicktest-framework/blob/HEAD/docs/tutorial.md).
+
+It has no seal, so make sure yourself that the program uses test data and can't reach real services. The [full review](#the-full-review) works for Windows code too, since reading needs no containers, but what nobody could run stays "suspected". Neither repo has a ready solution for an old website on .NET Framework.
+
+## What is in this repo
+
+| Folder | What |
+|---|---|
+| [`skills/`](skills) | the instructions for the agent: guide, setup, hunt, fix, review and tutorial |
+| [`kit/`](kit) | the tool that lands in your project, with no packages to install |
+| [`demo/`](demo) | a small shop with faults on purpose |
+| [`examples/`](examples) | a real review of that shop |
+
+[Why the steps are in this order](docs/why.md) has the background.

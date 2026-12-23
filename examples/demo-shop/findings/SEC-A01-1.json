@@ -1,0 +1,24 @@
+{
+  "id": "SEC-A01-1",
+  "title": "Anyone can act as any user: the token is only the text 'token-' plus a name",
+  "lens": "security",
+  "severity": "critical",
+  "status": "confirmed",
+  "where": [
+    "api/server.py:29",
+    "api/server.py:35",
+    "api/server.py:46"
+  ],
+  "summary": "user() cuts 'Bearer token-' off the Authorization header and trusts the rest as the user name. Nothing is looked up or signed. Any non-empty header value counts as a user, even without 'Bearer'. /signin is not needed at all.",
+  "impact": "Anybody on the internet can read the order list and create orders as alice, bob or any invented name, without a password.",
+  "evidence": "The code at api/server.py:30 only strips 'Bearer token-' from the header; no table or signature is checked, and /signin (line 45) just returns 'token-'+name. Live check, made-up data: GET /api/orders with 'Bearer token-mallory' (no such user) -> 200; with 'authorization: whatever' -> 200; with no header -> 401. /signin with alice and a wrong password -> 401, but the password step is not needed to get the token. No check, DB rule or framework stands in front of it (web/server.mjs passes the header through).",
+  "fix": "Add a table for sessions in api/migrate.py (token, user, expiry). In /signin, make a random token with secrets.token_urlsafe and store it. In user(), look the token up, and answer 401 when it is unknown or too old. The passwords in the users table are plain text: that is DB-X-2.",
+  "acceptance": [
+    "GET /orders with 'Bearer token-mallory', with 'authorization: whatever' and with no header each answer 401",
+    "POST /orders with 'Bearer token-bob' that /signin did not give out answers 401 and saves nothing",
+    "A token from /signin works, and stops working after its expiry",
+    "Alice can still sign in, buy a cup and see her order"
+  ],
+  "foundBy": "A01",
+  "checkedBy": "C01"
+}

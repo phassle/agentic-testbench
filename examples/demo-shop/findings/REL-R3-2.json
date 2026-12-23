@@ -1,0 +1,21 @@
+{
+  "id": "REL-R3-2",
+  "title": "The page does nothing and says nothing while the api is slow or down: the Buy button is dead until sign-in ends, and a failed call leaves an empty page",
+  "lens": "reliability",
+  "severity": "low",
+  "status": "suspected",
+  "where": [
+    "web/page.mjs:10",
+    "web/page.mjs:13",
+    "web/page.mjs:14"
+  ],
+  "summary": "The page script awaits the sign-in at the top level (line 10) before it sets buy.onclick (line 13) and draws the list (line 14). While the api is slow, the button is on screen but a click does nothing. If sign-in or the list call fails or the answer is not JSON, the script stops with an error in the console and the page stays empty. Buy has no catch: a network error leaves the message line empty, with no 'try again'.",
+  "impact": "A customer on a slow moment clicks Buy, sees no reaction, and clicks again or leaves; nothing tells them whether an order was made. Reload is the only way out. Together with REL-R2-1 this ends in duplicate orders.",
+  "evidence": "By code only; I could not slow or stop the api (not allowed to stop containers). web/page.mjs:10 'const { token } = await (await call(...)).json();' runs before line 13 'buy.onclick = async () => {...}', so no handler exists until the sign-in answered. Lines 11-14 have no try/catch or timeout, and result.textContent is set only from r.ok, so a rejected fetch never reaches it.",
+  "fix": "Disable the button and show 'Loading...' until sign-in is done, wrap the calls in try/catch and write an error text into #result, and add a timeout (AbortSignal.timeout) to fetch in call().",
+  "acceptance": [
+    "With the api not answering for 10 s the page shows an error text within 10 s",
+    "The Buy button is disabled until sign-in has finished"
+  ],
+  "foundBy": "R3"
+}

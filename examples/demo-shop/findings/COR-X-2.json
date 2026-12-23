@@ -1,0 +1,21 @@
+{
+ "id": "COR-X-2",
+ "title": "The page and prices assume one currency with two decimals: \"EUR\" is written in the page and the order has no currency",
+ "lens": "correctness",
+ "severity": "low",
+ "status": "suspected",
+ "where": [
+  "web/page.mjs:1",
+  "api/prices.py:3",
+  "api/migrate.py:5"
+ ],
+ "summary": "money() always prints 'EUR' with cents/100, to_cents multiplies by 100, and the orders table keeps only 'cents' with no currency column. The page says 'in two languages' in the project notes but text is English only and the number format is fixed (dot, no thousands separator).",
+ "impact": "As soon as a second currency or a language with a decimal comma is added, old orders cannot say what they were paid in, and amounts of 1 000 000 EUR are printed as 1000000.00 EUR.",
+ "evidence": "Code only: money(1998) gives '19.98 EUR'; the saved value of 19.99 on the stack was 1998 cents (see COR-A01-1).",
+ "fix": "Add a currency column (default 'EUR') and format with Intl.NumberFormat(locale, {style:'currency', currency}) in money().",
+ "acceptance": [
+  "An order in SEK is listed as SEK, not EUR",
+  "1234567 cents are printed with a group separator for the chosen language"
+ ],
+ "foundBy": "lens-correctness"
+}

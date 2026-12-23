@@ -1,0 +1,21 @@
+{
+ "id": "PERF-A01-1",
+ "title": "The order list returns every order, with no limit, and the page draws all of them",
+ "lens": "performance",
+ "severity": "medium",
+ "status": "confirmed",
+ "where": [
+  "api/server.py:36",
+  "web/page.mjs:11"
+ ],
+ "summary": "GET /orders reads the whole table into memory and sends it, on each page load and after each click. There is no paging. The page draws every row.",
+ "impact": "With 100000 orders each page load would move megabytes and the browser would build that many list items. Not measured at that size; 327 rows is fast.",
+ "evidence": "On the stack, GET /api/orders answered all 327 orders in one list, with no limit parameter and no default page (code: select * from orders order by id, api/server.py:36). The page redraws the whole list after each click. The cost at 100000 rows is extrapolated, not measured.",
+ "fix": "Add limit and offset to the query with a default of 50, and draw one page in the browser.",
+ "acceptance": [
+  "GET /orders returns at most 50 rows by default",
+  "Each request closes its database connection"
+ ],
+ "foundBy": "A01",
+ "checkedBy": "C02"
+}

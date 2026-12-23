@@ -1,0 +1,21 @@
+{
+  "id": "REL-R3-1",
+  "title": "A plain GET with a malformed address makes the web proxy throw before any try/catch, and Node ends the process",
+  "lens": "reliability",
+  "severity": "high",
+  "status": "confirmed",
+  "where": [
+    "web/server.mjs:5",
+    "web/server.mjs:4"
+  ],
+  "summary": "The request handler is an async function and line 5 runs new URL(req.url, 'http://shop') first. A request target that URL cannot parse (for example one whose host part is a lone '[') makes that line throw TypeError: Invalid URL. Nothing catches it, so it is an unhandled rejection; on Node 22 that ends the process, and compose.yml has no restart policy (see REL-X-1).",
+  "impact": "Anybody, with no token and no body, can take the whole site down with one GET. The fix for REL-X-1 (try/catch around the fetch on line 10) would not cover this line.",
+  "evidence": "On the sealed stack: GET / answered 200. Then one raw request, 'GET //[ HTTP/1.1', got no answer. Three seconds later GET / got no answer. The log of the web container ended with code: 'ERR_INVALID_URL', input: '//[', and then 'Node.js v22.24.0'. The cause is web/server.mjs:5: new URL(req.url, 'http://shop') is the first line of an async handler with no try/catch.",
+  "fix": "Wrap the whole handler body in try/catch and answer 400 or 502; add process.on('unhandledRejection') logging; add restart: unless-stopped and a web health check.",
+  "acceptance": [
+    "GET with a target that URL cannot parse answers 400 and GET / still answers 200 after it",
+    "The web process does not exit when fetch to the api fails"
+  ],
+  "foundBy": "R3",
+  "checkedBy": "C05"
+}

@@ -1,0 +1,21 @@
+{
+ "id": "REL-X-2",
+ "title": "The only copy of all orders and users is one file on one Docker volume: no backup, no limit on disk or memory",
+ "lens": "reliability",
+ "severity": "medium",
+ "status": "suspected",
+ "where": [
+  "compose.yml:25",
+  "compose.yml:7",
+  "compose.yml:15"
+ ],
+ "summary": "All data is /data/shop.db on the named volume 'data'. compose.yml has no backup job, no copy off the volume, and no memory/CPU/disk limit for either service. SQLite is written by several processes and threads with no checkpoint or copy policy.",
+ "impact": "A removed volume (docker compose down -v), a full disk, or a bad migration loses every order and user, and nobody could restore them. A runaway request (the unbounded list, see PERF-A01-1) can use all memory in the api container.",
+ "evidence": "Compose file and migrate.py read from start to end: no volume other than 'data', no backup service or command anywhere in the project. Not tried on the stack: I may not stop containers or delete volumes, so loss on removal is suspected, not shown.",
+ "fix": "Add a scheduled copy with 'sqlite3 /data/shop.db \".backup /backup/shop-$(date +%F).db\"' to another volume or storage, and a restore step described in the readme; add mem_limit to the services.",
+ "acceptance": [
+  "A backup file newer than 24 hours exists outside the data volume",
+  "A restore of the newest backup into a new volume gives the same row counts"
+ ],
+ "foundBy": "lens-reliability"
+}

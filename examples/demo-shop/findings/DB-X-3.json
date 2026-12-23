@@ -1,0 +1,23 @@
+{
+ "id": "DB-X-3",
+ "title": "Connections are never closed and each request opens the file; concurrent writes can fail with 'database is locked'",
+ "lens": "database",
+ "severity": "medium",
+ "status": "rejected",
+ "where": [
+  "api/server.py:10",
+  "api/server.py:41",
+  "api/migrate.py:3"
+ ],
+ "summary": "database() opens a new sqlite3 connection for every GET and POST and none is closed or committed in a with block. ThreadingHTTPServer runs requests in threads, and SQLite allows one writer. Python's sqlite3 default busy time-out is 5 s, then the insert raises 'database is locked' and the request fails with no answer (no try/except, see REL-X-1). The file is on a shared volume, written by api, also by the migrate and seed jobs.",
+ "impact": "Under a burst of purchases, some fail after 5 s and the browser shows 'That did not work'; connections are only freed when garbage collection runs; if the db file were on a network volume, locking is not reliable.",
+ "evidence": "Tried on the stack: 20 parallel POST /api/orders as bob all answered 201 (no 'database is locked'); 300 sequential posts also worked. By the code: the only write is one insert followed at once by db.commit(), so the write lock is held for milliseconds, far below the 5 s default busy time-out; the mail call comes after the commit, and /signin and GET only read. A lock error would need a transaction left open for over 5 s, which no path does. The unclosed connection is released by CPython as soon as the function's reference goes away, so it does not pile up. No lasting fault seen; WAL and closing() would be tidier, not a fault.",
+ "fix": "Use 'with closing(database()) as db' per request or one connection per thread; set 'pragma journal_mode=wal' and 'pragma busy_timeout=5000' in database(); catch sqlite3.OperationalError and answer 503.",
+ "acceptance": [
+  "20 parallel POST /orders all return 201",
+  "No connection stays open after a request (lsof on shop.db shows at most the thread count)"
+ ],
+ "foundBy": "lens-database",
+ "checkedBy": "C02",
+ "rejectedBecause": "The risk does not happen with these query times and this load."
+}

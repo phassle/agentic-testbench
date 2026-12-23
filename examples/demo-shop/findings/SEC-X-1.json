@@ -1,0 +1,22 @@
+{
+  "id": "SEC-X-1",
+  "title": "The page script carries the name and password of a user and signs in as them for every visitor; /signin has no limit on tries",
+  "lens": "security",
+  "severity": "medium",
+  "status": "confirmed",
+  "where": [
+    "web/page.mjs:10",
+    "api/server.py:43"
+  ],
+  "summary": "Every visitor of / receives a script that signs in as 'alice' with the password 'test' written in it, so everybody who opens the page is alice. POST /signin also has no limit or delay on wrong passwords, and the seed password is the same word for both users.",
+  "impact": "Credentials are public by design; guessing the password of a real user is only limited by speed. A real customer login cannot be added to this page without sending its password the same way.",
+  "evidence": "Checked on the stack. GET / contains the line const { token } = await (await call('/signin', { name: 'alice', password: 'test' })).json(); so the password is in the page for every visitor. 15 POST /api/signin with alice and wrong passwords all answered 401, none 429, no delay; the right password straight after answered 200 {token:token-alice}. So there is no limit on tries. Severity kept medium: the account is a seed user and the page really does hand out its login.",
+  "fix": "Show a sign-in form in web/page.mjs and remove the fixed name and password. Limit /signin per name: after ten wrong passwords in a minute, wait longer before each answer. Do not lock the name, because then anybody can lock alice out. A limit per address needs one more change: web/server.mjs does not send the visitor's address to the api.",
+  "acceptance": [
+    "The source of the page holds no user name and no password",
+    "A visitor sees no orders before signing in",
+    "The eleventh wrong password for one name in a minute gets 429, and the right password works again after the wait"
+  ],
+  "foundBy": "lens-security",
+  "checkedBy": "C02"
+}

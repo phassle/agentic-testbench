@@ -1,0 +1,20 @@
+{
+ "id": "DB-X-1",
+ "title": "orders has no index and no link to users, so every list or per-user filter reads the whole table",
+ "lens": "database",
+ "severity": "medium",
+ "status": "confirmed",
+ "where": [
+  "api/migrate.py:5",
+  "api/server.py:36"
+ ],
+ "summary": "migrate.py creates orders (id, user, item, cents) with only the primary key. The list query reads every row. When the security finding SEC-A01-2 is fixed, the query will filter by user, and that column has no index and no foreign key to users.name, so orders can exist for users that do not exist (the token is not checked, see SEC-A01-1).",
+ "impact": "A filter on user must read the whole table. Cost grows with the table: 100 000 orders took about 20 ms for one filtered read in a one-off check, and each request reads fresh from the file.",
+ "evidence": "I copied the schema of migrate.py into an in-memory sqlite3 database (live file untouched), inserted 100 000 orders for alice and bob and ran EXPLAIN QUERY PLAN. 'select * from orders order by id' -> SCAN orders. 'select * from orders where user=? order by id' -> SCAN orders (no index). The sign-in query uses SEARCH users USING INDEX sqlite_autoindex_users_1, which is fine. The filtered read of 100 000 rows took 0.020 s.",
+ "fix": "Add 'create index if not exists orders_user_id on orders(user, id)' in migrate.py, make user not null with a foreign key to users(name), and page the list with 'where user=? and id>? order by id limit 50'.",
+ "acceptance": [
+  "EXPLAIN QUERY PLAN of the per-user order list shows SEARCH ... USING INDEX",
+  "Inserting an order for a user that is not in users fails"
+ ],
+ "foundBy": "lens-database"
+}

@@ -1,0 +1,21 @@
+{
+ "id": "COR-A01-1",
+ "title": "Price 19.99 is stored as 1998 cents (one cent lost); negative prices are accepted",
+ "lens": "correctness",
+ "severity": "high",
+ "status": "confirmed",
+ "where": [
+  "api/prices.py:3",
+  "api/server.py:47"
+ ],
+ "summary": "to_cents does int(price * 100). In binary floating point 19.99*100 is 1998.9999999999998, and int() cuts it to 1998. The only test uses 10.50, which happens to be exact. The server also does not check the price: negative, zero, huge or non-number values pass or crash.",
+ "impact": "The one product on the page ('Buy a cup for 19.99') is saved and shown as 19.98 EUR on every order. Money is wrong in normal use. A client can also post a negative price.",
+ "evidence": "api/prices.py:3 is int(price*100); api/server.py:47 stores data['price'] unchecked; the orders table (api/migrate.py:5) has no CHECK. Live: POST /api/orders as bob {\"item\":\"Cup\",\"price\":19.99} -> 201, GET shows cents 1998 (id 306). POST {\"item\":\"N\",\"price\":-5} -> 201, stored as cents -500 (id 307). Nothing in web or the DB stops either. The shop page price of 19.99 is the normal path, so a wrong amount in normal use: high is right.",
+ "fix": "Use round(Decimal(str(price)) * 100) or take cents as an integer from the client; in do_POST reject price <= 0 and non-numbers with 400. Add a test for 19.99.",
+ "acceptance": [
+  "to_cents(19.99) == 1999",
+  "POST with price -5 returns 400"
+ ],
+ "foundBy": "A01",
+ "checkedBy": "C01"
+}

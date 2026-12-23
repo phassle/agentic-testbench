@@ -1,0 +1,1 @@
+{ "reviewer": "lens-security", "files": ["api/server.py","api/prices.py","api/migrate.py","api/seed.py","api/Dockerfile","web/server.mjs","web/page.mjs","web/Dockerfile","compose.yml"], "lenses": ["security"] }

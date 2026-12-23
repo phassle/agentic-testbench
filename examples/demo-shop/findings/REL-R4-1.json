@@ -1,0 +1,21 @@
+{
+  "id": "REL-R4-1",
+  "title": "A HEAD request to any /api/ path makes the web proxy throw and Node exits",
+  "lens": "reliability",
+  "severity": "high",
+  "status": "confirmed",
+  "where": [
+    "web/server.mjs:13",
+    "web/server.mjs:10"
+  ],
+  "summary": "The proxy leaves the body out only for GET (req.method === 'GET' ? undefined : Buffer.concat(body)). For HEAD it passes an empty Buffer, and fetch refuses a body on GET and HEAD. The TypeError is thrown inside the async handler with no try/catch, so it is an unhandled rejection and Node 22 ends the process.",
+  "impact": "Anybody, with no token and no body, can take the whole site down with one ordinary HEAD request (the kind that monitors and link checkers send). compose.yml has no restart policy, so the site stays down (see REL-X-1).",
+  "evidence": "On the sealed stack: GET / answered 200. Then curl -I http://localhost:18080/api/health (HEAD, no body, no token) got no answer. Three seconds later GET / got no answer, and the web container showed 'Exited (1)'. Its log ended with: 'TypeError: Request with GET/HEAD method cannot have body. at async Server.<anonymous> (file:///app/server.mjs:10:18)'. Directly on the api, HEAD answered 501, so the fault is in the proxy. A second reviewer repeated it with the same result.",
+  "fix": "In web/server.mjs, send no body for GET and HEAD (['GET','HEAD'].includes(req.method)), wrap the whole handler in try/catch answering 502, and add restart and a health check for web.",
+  "acceptance": [
+    "HEAD /api/health answers 200 or 405 and GET / still answers 200 afterwards",
+    "No request method makes the web process exit"
+  ],
+  "foundBy": "R4",
+  "checkedBy": "C05"
+}
