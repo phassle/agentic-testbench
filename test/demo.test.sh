@@ -2,7 +2,7 @@
 # Runs the whole testbench on a copy of the demo, and tries to make it give a false answer. Needs Docker and port 18080 (28080 with --no-node, so both can run at the same time).
 # --no-node: run the tool in its container, as on a computer without Node.
 cd "$(dirname "$0")/.." && here=$PWD
-work=$(mktemp -d "${TMPDIR:-/tmp}/testbench-demo.XXXX") && work=$(cd "$work" && pwd -P)
+work=$(mktemp -d "${TMPDIR:-/tmp}/testbench.XXXXXX") || exit 2 && work=$(cd "$work" && pwd -P)
 port=18080; offset=0
 [ "$1" = --no-node ] && export TB_IN_DOCKER=1 && port=28080 offset=10000 subnet='"subnetBase": "10.213",'
 name=small-shop-test-$$

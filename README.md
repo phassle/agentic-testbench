@@ -1,6 +1,6 @@
 # agentic-testbench
 
-> **This is a proof of concept.** It shows an idea that works on small sample projects, on one Mac with Docker Desktop. It has not been through a large real project yet, and commands and files can still change. Read what the agent proposes before you say yes, and try it on a branch first.
+> **This is a proof of concept.** The way of working comes from a large product with many services, and this repo makes it usable for any project. Commands and files can still change. Read what the agent proposes before you say yes.
 
 Coding agents are quick to say "fixed, all tests pass". This repo gives them somewhere to prove it: a closed copy of your product in Docker, on your own computer, where a program clicks around at random and checks your rules after every click.
 
@@ -8,15 +8,44 @@ Coding agents are quick to say "fixed, all tests pass". This repo gives them som
 
 *The [demo shop](demo), where all unit tests were green. The output is from a real hunt that we stopped after 25 minutes, because both faults turned up in the first four. Some lines are left out.*
 
-Any language works. Your computer only needs Docker.
+Any language works, on Mac, Linux and Windows (through WSL 2). Your computer only needs containers.
+
+## Install
+
+You need a coding agent, such as Claude Code, Codex or Copilot, and a container engine that is running. [Docker](https://docs.docker.com/get-started/get-docker/) is the simplest choice. You don't need to install anything else.
+
+<details>
+<summary>Podman, Rancher Desktop or another engine</summary>
+
+The testbench calls `docker` and `docker compose`, so the engine must answer to those two commands. [Podman](https://podman-desktop.io/docs/migrating-from-docker/managing-docker-compatibility), Rancher Desktop and Colima can do that. We have only completed the tests with Docker, so expect to adjust something with the others.
+
+[Aspire supports](https://aspire.dev/get-started/prerequisites/) Docker and Podman, and WSLc on Windows with some limits. Its documentation lists Rancher Desktop as reported to work by users.
+
+</details>
+
+**Let the agent do it.** Open your project in the agent and paste:
+
+```text
+Read https://github.com/phassle/agentic-testbench and guide me through everything, step by step.
+```
+
+**Or do it yourself:**
+
+```sh
+git clone https://github.com/phassle/agentic-testbench
+agentic-testbench/install.sh <your-project>
+```
+
+Then open your project in the agent and say `Use the testbench-guide skill`.
+
+Both ways write only to your project: the folder `.testbench/`, and five skills in `.claude/skills/`. If your agent reads another folder, add `--skills-dir .agents/skills`. To get a new version, run `install.sh` again with `--update`. To remove it, run `.testbench/tb down --data` and delete those folders.
 
 ## Start
 
-Open your project in your coding agent (Claude Code, Codex, Copilot or another one) and paste one of these:
+The guide goes through all of it. If you only want one part, paste one of these:
 
 | You want | Paste this |
 |---|---|
-| To be guided through all of it | `Read https://github.com/phassle/agentic-testbench and guide me through everything, step by step.` |
 | To find faults while you do something else | `Read https://github.com/phassle/agentic-testbench. Run Bombadil on my codebase for 2 hours and find stuff.` |
 | The same, and tests of what it finds | `Read https://github.com/phassle/agentic-testbench. Run Bombadil on my codebase for 2 hours, find stuff, and make tests of it.` |
 | A testbench for your project | `Read https://github.com/phassle/agentic-testbench and set up a testbench in this project.` |
@@ -192,22 +221,13 @@ You get one HTML file. Keep it to yourself, because it can name open security ho
 - [The template](kit/report.html), and [what each part must say](skills/testbench-review/REPORT.md).
 - [The prompts](skills/testbench-review/PROMPTS.md) for each agent.
 
-## Install by hand
-
-```sh
-git clone https://github.com/phassle/agentic-testbench
-agentic-testbench/install.sh <your-project>
-```
-
-This writes only to that project: `.testbench/` and five folders in `.claude/skills/`. If your agent reads another folder, add `--skills-dir .agents/skills`. To remove it, run `.testbench/tb down --data` and delete those folders.
-
 ## Limits
 
 - The product must run in Linux containers. If you have no compose file, the agent can write one.
 - The build step has internet, because it downloads packages.
 - The first random test builds an image with a browser, about 1 GB. That took a minute here.
 - Random tests need web pages. For a product with only an API, you have the checks and the review.
-- Nobody has run it on Linux or Windows yet, or let a hunt go on for more than 25 minutes. The GitHub Actions file is only an example.
+- The tests of this repo ran with Docker on a Mac and on Linux, not yet on Windows. The longest hunt so far was 25 minutes, and the GitHub Actions file is an example that has not run.
 
 ## A Windows program? Use clicktest-framework
 
